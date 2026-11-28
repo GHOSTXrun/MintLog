@@ -15,6 +15,9 @@ const site =
 
 export default defineConfig({
   site,
+  ...(process.env.PAGES_BASE_PATH && {
+    build: { inlineStylesheets: "always" },
+  }),
   adapter:
     process.env.VERCEL === "1"
       ? vercel({

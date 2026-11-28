@@ -64,3 +64,14 @@ jobs:
         if: steps.deployment.outcome == 'failure'
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Verify the published homepage and logo
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url || steps.retry_deployment.outputs.page_url }}
+        run: |
+          site="${PAGES_URL%/}"
+          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 5 --max-time 15 "$site/?v=$GITHUB_SHA" --output "$RUNNER_TEMP/mintlog-home.html"
+          grep -Fq '.project-hero_wrap' "$RUNNER_TEMP/mintlog-home.html"
+          grep -Fq 'CA: TBA' "$RUNNER_TEMP/mintlog-home.html"
+          logo_type=$(curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 5 --max-time 15 --output /dev/null --write-out '%{content_type}' "$site/mintlog-logo.jpg")
+          [[ "$logo_type" == image/jpeg* ]]
+          echo "Verified published homepage styles and logo at $site/"

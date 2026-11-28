@@ -59,11 +59,32 @@ if (base) {
     const html = readFileSync(path, "utf8");
     const prefixed = html.replace(
       /(\b(?:href|src|action|poster)=)(["'])(\/(?!\/)[^"']*)\2/g,
-      (attribute, name, quote, url) => {
-        if (url === base || url.startsWith(`${base}/`)) return attribute;
+      (_attribute, name, quote, url) => {
+        while (url.startsWith(`${base}${base}/`)) url = url.slice(base.length);
+        if (url === base || url.startsWith(`${base}/`)) {
+          return `${name}${quote}${url}${quote}`;
+        }
         return `${name}${quote}${base}${url}${quote}`;
       },
     );
     writeFileSync(path, prefixed);
   }
+}
+
+const homepage = readFileSync(join(output, "index.html"), "utf8");
+const assets = [...new Set(
+  Array.from(homepage.matchAll(/(?:href|src)=["']([^"']+)["']/g), ([, url]) => url)
+    .filter((url) => url.includes("/_astro/") || url.endsWith("/mintlog-logo.jpg")),
+)];
+if (!assets.includes(`${base}/mintlog-logo.jpg`)) {
+  throw new Error("The homepage is missing the correct MintLog logo URL.");
+}
+if (base && !homepage.includes(".project-hero_wrap")) {
+  throw new Error("The homepage is missing its embedded styles.");
+}
+for (const asset of assets) {
+  if (!asset.startsWith(`${base}/`) || !existsSync(join(output, asset.slice(base.length + 1)))) {
+    throw new Error(`Missing or incorrectly prefixed homepage asset: ${asset}`);
+  }
+  console.log(`Verified homepage asset: ${asset}`);
 }
