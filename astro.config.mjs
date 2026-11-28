@@ -15,7 +15,7 @@ const site =
 
 export default defineConfig({
   site,
-  ...(process.env.PAGES_BASE_PATH && {
+  ...(process.env.MINTLOG_PAGES_BUILD === "1" && {
     build: { inlineStylesheets: "always" },
   }),
   adapter:

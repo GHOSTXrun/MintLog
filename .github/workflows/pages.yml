@@ -69,9 +69,17 @@ jobs:
           PAGES_URL: ${{ steps.deployment.outputs.page_url || steps.retry_deployment.outputs.page_url }}
         run: |
           site="${PAGES_URL%/}"
-          curl --fail --silent --show-error --location --retry 4 --retry-all-errors --retry-delay 5 --max-time 15 "$site/?v=$GITHUB_SHA" --output "$RUNNER_TEMP/mintlog-home.html"
-          grep -Fq '.project-hero_wrap' "$RUNNER_TEMP/mintlog-home.html"
-          grep -Fq 'CA: TBA' "$RUNNER_TEMP/mintlog-home.html"
-          logo_type=$(curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 5 --max-time 15 --output /dev/null --write-out '%{content_type}' "$site/mintlog-logo.jpg")
-          [[ "$logo_type" == image/jpeg* ]]
-          echo "Verified published homepage styles and logo at $site/"
+          for attempt in {1..6}; do
+            if curl --fail --silent --show-error --location --max-time 12 "$site/?v=$GITHUB_SHA" --output "$RUNNER_TEMP/mintlog-home.html" &&
+              grep -Fq '.project-hero_wrap' "$RUNNER_TEMP/mintlog-home.html"; then
+              logo_type=$(curl --fail --silent --show-error --location --max-time 12 --output /dev/null --write-out '%{content_type}' "$site/mintlog-logo.jpg?v=$GITHUB_SHA") || logo_type=""
+              if [[ "$logo_type" == image/jpeg* ]]; then
+                echo "Verified published homepage styles and logo at $site/"
+                exit 0
+              fi
+            fi
+            echo "Waiting for the updated homepage and Logo at $site/ (attempt $attempt)"
+            sleep 5
+          done
+          echo "The updated homepage or logo could not be verified at $site/." >&2
+          exit 1

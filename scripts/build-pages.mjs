@@ -46,6 +46,7 @@ import Section from "@/components/Wrapper/Section.astro";
 const base = (process.env.PAGES_BASE_PATH ?? "").replace(/\/$/, "");
 execFileSync("npm", ["run", "build", "--", ...(base ? ["--base", base] : [])], {
   stdio: "inherit",
+  env: { ...process.env, MINTLOG_PAGES_BUILD: "1" },
 });
 const output = "dist/client";
 for (const path of ["index.html", ...Object.keys(serverPages).map((name) => `${name}/index.html`)]) {
@@ -79,7 +80,7 @@ const assets = [...new Set(
 if (!assets.includes(`${base}/mintlog-logo.jpg`)) {
   throw new Error("The homepage is missing the correct MintLog logo URL.");
 }
-if (base && !homepage.includes(".project-hero_wrap")) {
+if (!homepage.includes(".project-hero_wrap")) {
   throw new Error("The homepage is missing its embedded styles.");
 }
 for (const asset of assets) {
