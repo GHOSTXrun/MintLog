@@ -1,0 +1,83 @@
+---
+import ContentFirstblockPage from "@/components/Firstblock/ContentFirstblockPage.astro";
+import Button from "@/components/Button.astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Input from "@/components/Form/Input.astro";
+
+interface Props {
+  feature: "launch" | "genesis";
+}
+const { feature } = Astro.props;
+const launch = feature === "launch";
+const title = launch ? "Launch a Token" : "Explore Genesis";
+const description = launch
+  ? "Prepare a Solana token launch with a public, wallet-signed Launch Manifest."
+  : "Look up a Solana mint or a known creation transaction on mainnet.";
+---
+
+<ContentFirstblockPage title={title} description={description}>
+  {launch ? (
+    <>
+      <p class="firstblock-page_notice" role="status">
+        Live token creation and wallet signing require a MintLog server deployment.
+      </p>
+      <section class="firstblock-page_panel">
+        <Heading tag="h2" variant="h4">Prepare your launch</Heading>
+        <ol>
+          <li>Prepare a token name, symbol, description, and PNG, JPEG, or WebP image. You can also add your website and social links.</li>
+          <li>Write your public developer commitment and decide whether to make an initial buy. Set the initial buy to 0 SOL to create the token without buying.</li>
+          <li>When live launch is available, connect a Solana wallet, review the simulated transaction and estimated cost, then sign the public manifest and approve the transaction separately.</li>
+        </ol>
+        <div class="firstblock-page_actions">
+          <Button element="link" href="/protocol" emphasis="secondary" arrow="right">Read the protocol</Button>
+        </div>
+      </section>
+    </>
+  ) : (
+    <>
+      <form class="firstblock-page_panel" data-genesis-explorer action="https://explorer.solana.com/" method="get">
+        <Heading tag="h2" variant="h4">Find an on-chain record</Heading>
+        <Input label="Solana mint address or creation signature" name="identifier"
+          required minlength={32} maxlength={88} spellcheck={false}
+          autocomplete="off" placeholder="Paste a mint address or signature" />
+        <div class="firstblock-page_actions">
+          <Button type="submit" arrow="up-right">Open in Solana Explorer</Button>
+        </div>
+      </form>
+      <section class="firstblock-page_panel">
+        <Heading tag="h2" variant="h4">What to check</Heading>
+        <ul>
+          <li>With a mint address, check the account details and transaction history.</li>
+          <li>With the creation signature, check finalization status, the slot, program instructions, and balance changes.</li>
+        </ul>
+        <p>MintLog’s automated genesis analysis and launch-manifest comparison require the hosted server.</p>
+        <div class="firstblock-page_actions">
+          <Button element="link" href="/protocol" emphasis="secondary" arrow="right">Read the protocol</Button>
+        </div>
+      </section>
+    </>
+  )}
+</ContentFirstblockPage>
+
+<script>
+  import bs58 from "bs58";
+
+  const form = document.querySelector<HTMLFormElement>("[data-genesis-explorer]");
+  const input = form?.querySelector<HTMLInputElement>('input[name="identifier"]');
+  if (form && input) {
+    input.addEventListener("input", () => input.setCustomValidity(""));
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const identifier = input.value.trim();
+      const decoded = bs58.decodeUnsafe(identifier);
+      if (decoded?.length !== 32 && decoded?.length !== 64) {
+        input.setCustomValidity("Enter a valid Solana mint address or transaction signature.");
+        input.reportValidity();
+        return;
+      }
+
+      const path = decoded.length === 32 ? "address" : "tx";
+      window.location.assign(`https://explorer.solana.com/${path}/${encodeURIComponent(identifier)}`);
+    });
+  }
+</script>

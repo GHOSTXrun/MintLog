@@ -33,6 +33,8 @@ jobs:
         env:
           PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          PUBLIC_FIRSTBLOCK_CA: ${{ vars.PUBLIC_FIRSTBLOCK_CA }}
+          PUBLIC_FIRSTBLOCK_X_URL: ${{ vars.PUBLIC_FIRSTBLOCK_X_URL }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/client
