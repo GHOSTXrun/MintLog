@@ -7,6 +7,7 @@ import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import ContentCommand from "./ContentCommand.astro";
+import GraphicMark from "@/components/Graphic/GraphicMark.astro";
 import GraphicStamp from "@/components/Graphic/GraphicStamp.astro";
 import GraphicProjectPreview from "@/components/Graphic/GraphicProjectPreview.astro";
 interface Props {
@@ -26,6 +27,7 @@ const { render = true, project } = Astro.props;
   paddingBottom="small"
 >
   <ContentWrapper centered class="project-hero_content">
+    <GraphicMark class="project-hero_logo" />
     <div class="project-hero_eyebrow"><span></span>{project.eyebrow}</div>
     <Heading tag="h1" variant="display" class="project-hero_heading"
       >{project.headline}{" "}<br /><em>{project.headlineAccent}</em></Heading
@@ -135,7 +137,24 @@ const { render = true, project } = Astro.props;
         mask-image: linear-gradient(transparent, black 35%, transparent);
       }
       & .project-hero_content {
+        position: relative;
         padding-block: 4.8rem 3rem;
+      }
+      & .project-hero_logo {
+        display: block;
+        width: clamp(6.5rem, 17vw, 8rem);
+        height: auto;
+        margin-bottom: 1.5rem;
+        border-radius: var(--radius-main);
+      }
+      @media (width >= 76rem) {
+        & .project-hero_logo {
+          position: absolute;
+          top: 9rem;
+          left: 0;
+          width: clamp(12rem, 16vw, 15rem);
+          margin-bottom: 0;
+        }
       }
       & .project-hero_eyebrow {
         display: flex;
