@@ -1,5 +1,5 @@
-name: FIRSTBLOCK
-shortName: FIRSTBLOCK
+name: MintLog
+shortName: MintLog
 description: A transparent launch infrastructure for the next generation of tokens.
 eyebrow: FAIR LAUNCH INFRASTRUCTURE
 headline: Fairness Starts
@@ -36,14 +36,14 @@ preview:
   address: /launch
   title: Launch a Token
   subtitle: Create an SPL token on Solana and publish a signed Launch Manifest.
-  caption: The FIRSTBLOCK launch interface on Solana Mainnet.
+  caption: The MintLog launch interface on Solana Mainnet.
   frame: arc
 highlights:
   - eyebrow: START AT THE BEGINNING
     title: |-
       Public rules.
       Verifiable launches.
-    description: We made token creation accessible to everyone. FIRSTBLOCK starts where fairness can be examined, with public launch rules and a traceable genesis transaction.
+    description: We made token creation accessible to everyone. MintLog starts where fairness can be examined, with public launch rules and a traceable genesis transaction.
     graphic: flow
   - eyebrow: GENESIS RECORDS
     title: |-
@@ -53,15 +53,15 @@ highlights:
     graphic: records
 background: glow
 faqHeading: A few things worth knowing.
-faqIntro: What FIRSTBLOCK records, what it verifies, and what you’ll pay to launch.
+faqIntro: What MintLog records, what it verifies, and what you’ll pay to launch.
 stamp:
   enabled: true
   ringText: PUBLIC RULES · GENESIS RECORDS ·
   title: READ THE PROTOCOL
-  label: Read the FIRSTBLOCK protocol
+  label: Read the MintLog protocol
   href: /protocol
 seo:
-  image: /og-image.jpg
-  imageAlt: FIRSTBLOCK. Fairness Starts at Block Zero.
-  imageWidth: 1200
-  imageHeight: 630
+  image: /mintlog-logo.jpg
+  imageAlt: MintLog logo
+  imageWidth: 400
+  imageHeight: 400

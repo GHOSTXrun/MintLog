@@ -1,5 +1,5 @@
 ---
-question: Can FIRSTBLOCK prevent bundled transactions?
+question: Can MintLog prevent bundled transactions?
 order: 6
 ---
 

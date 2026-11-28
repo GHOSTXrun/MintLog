@@ -6,14 +6,14 @@ import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 const description =
-  "The rules, records, and verification behind a FIRSTBLOCK launch.";
+  "The rules, records, and verification behind a MintLog launch.";
 ---
 
 <BaseLayout title="Protocol" description={description}>
   <ContentFirstblockPage
     title="Protocol"
     description={description}
-    context="FIRSTBLOCK"
+    context="MintLog"
   >
     <section class="firstblock-page_panel" id="manifesto">
       <Heading variant="h4">Developer Manifesto</Heading>
@@ -31,7 +31,7 @@ const description =
         fees inspired us to rethink how tokens should begin.</Paragraph
       >
       <Paragraph
-        >Instead of discovering problems after a token launches, FIRSTBLOCK
+        >Instead of discovering problems after a token launches, MintLog
         starts at the beginning.</Paragraph
       >
       <Paragraph
@@ -51,7 +51,7 @@ const description =
         <Heading variant="h4">Launch Architecture</Heading>
         <Paragraph
           >The developer wallet signs a manifest for a pre-generated mint
-          address. A separate mainnet transaction creates the token. FIRSTBLOCK
+          address. A separate mainnet transaction creates the token. MintLog
           then verifies the creation and compares the signed declaration with
           the observed holdings.</Paragraph
         >
@@ -63,7 +63,7 @@ const description =
       <Paragraph
         >The manifest includes the version, network, mint, developer, token
         identity, metadata URI, buy cap, expected creator balance, commitment,
-        and timestamp. FIRSTBLOCK sorts the JSON fields by name, encodes the
+        and timestamp. MintLog sorts the JSON fields by name, encodes the
         compact JSON as UTF-8, hashes it with SHA-256, and verifies the
         developer’s Ed25519 signature over those exact bytes.</Paragraph
       >
@@ -76,7 +76,7 @@ const description =
     <section class="firstblock-page_panel" id="launch">
       <Heading variant="h4">Genesis Launch</Heading>
       <Paragraph
-        >FIRSTBLOCK uses Pump.fun’s mainnet <code>create_v2</code> instruction to
+        >MintLog uses Pump.fun’s mainnet <code>create_v2</code> instruction to
         create an SPL Token-2022 mint quoted in SOL. A zero initial buy sends creation
         only. An optional buy uses a capped instruction in the same atomic transaction.
         You approve the transaction in your connected wallet.</Paragraph
@@ -136,7 +136,7 @@ const description =
     <section class="firstblock-page_panel" id="security">
       <Heading variant="h4">Security and Limitations</Heading>
       <Paragraph
-        >FIRSTBLOCK makes early transactions easier to inspect. The app has no
+        >MintLog makes early transactions easier to inspect. The app has no
         deployed fair-distribution enforcement. Multiple wallets can belong to
         the same party, and the available records cannot establish who controls
         them or reliably identify bundled transactions.</Paragraph

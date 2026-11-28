@@ -153,7 +153,7 @@ function mount(panel: HTMLElement) {
     progress = next;
     if (next.state === "finalized") {
       tell(
-        "Solana finalized the transaction and FIRSTBLOCK verified the mint creation.",
+        "Solana finalized the transaction and MintLog verified the mint creation.",
       );
       signedWire = "";
       mintKey = undefined;

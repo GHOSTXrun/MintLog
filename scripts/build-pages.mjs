@@ -5,9 +5,9 @@ import { join } from "node:path";
 // Use the Node adapter to prerender the public pages. Publish only its
 // client output and provide static landing pages for server features.
 const serverPages = {
-  launch: ["Launch", "Token launches require the hosted FIRSTBLOCK server."],
-  explorer: ["Explorer", "Live launch records require the hosted FIRSTBLOCK server."],
-  "block-zero": ["Block Zero", "Live genesis analysis requires the hosted FIRSTBLOCK server."],
+  launch: ["Launch", "Token launches require the hosted MintLog server."],
+  explorer: ["Explorer", "Live launch records require the hosted MintLog server."],
+  "block-zero": ["Block Zero", "Live genesis analysis requires the hosted MintLog server."],
 };
 for (const [route, [title, message]] of Object.entries(serverPages)) {
   writeFileSync(

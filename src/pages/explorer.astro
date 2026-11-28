@@ -17,7 +17,7 @@ import type { RecordRow } from "@/firstblock/server/records";
 export const prerender = false;
 
 const description =
-  "Find a Solana mint or browse finalized launches recorded by FIRSTBLOCK.";
+  "Find a Solana mint or browse finalized launches recorded by MintLog.";
 const mint = Astro.url.searchParams.get("mint")?.trim().slice(0, 96) ?? "";
 let match: Awaited<ReturnType<typeof proofFor>> | null = null;
 let records: RecordRow[] = [];
@@ -118,7 +118,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
             {match.note && <Paragraph variant="small">{match.note}</Paragraph>}
             {!match.record && (
               <Paragraph variant="small">
-                A signed FIRSTBLOCK launch is unavailable for this mint.
+                A signed MintLog launch is unavailable for this mint.
               </Paragraph>
             )}
             <div class="firstblock-page_actions">
@@ -200,7 +200,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
                 <Paragraph>
                   {unavailable
                     ? "The launch record database is temporarily unavailable."
-                    : "No finalized FIRSTBLOCK launches have been recorded yet."}
+                    : "No finalized MintLog launches have been recorded yet."}
                 </Paragraph>
                 <div class="firstblock-page_actions">
                   <Button element="link" href="/launch" arrow="right">
