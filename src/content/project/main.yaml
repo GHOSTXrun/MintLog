@@ -1,0 +1,67 @@
+name: FIRSTBLOCK
+shortName: FIRSTBLOCK
+description: A transparent launch infrastructure for the next generation of tokens.
+eyebrow: FAIR LAUNCH INFRASTRUCTURE
+headline: Fairness Starts
+headlineAccent: at Block Zero.
+intro: Transparent rules. Verifiable commitments. A fairer beginning for every token.
+command: "solana:mainnet / pump:create_v2"
+repository: https://github.com/lauroguedes/landpack
+docs: /protocol
+demo: /block-zero
+license: MIT
+author: Lauro Guedes
+authorUrl: https://github.com/lauroguedes/landpack
+stats:
+  - label: Network
+    value: Solana
+  - label: Launch Rules
+    value: Public
+  - label: Commitments
+    value: Verifiable
+  - label: Genesis Records
+    value: On-chain
+featuresHeading: |-
+  The rules at launch.
+  The record that follows.
+featuresIntro: Four mechanisms connect a developer’s public commitments to the first on-chain evidence.
+setupHeading: How It Works
+setupIntro: From your first wallet signature to a shareable record of what happened at launch.
+setupNote: The manifest is a public, signed declaration. The genesis transaction and slot provide the on-chain evidence.
+integrationsHeading: Read the launch record.
+integrationsIntro: Follow the data from the developer’s manifest to the genesis transaction, initial distribution, and proof.
+ctaHeading: Every token deserves a fairer beginning.
+ctaIntro: Don’t fix the market. Fix the launch.
+preview:
+  address: /launch
+  title: Launch a Token
+  subtitle: Create an SPL token on Solana and publish a signed Launch Manifest.
+  caption: The FIRSTBLOCK launch interface on Solana Mainnet.
+  frame: arc
+highlights:
+  - eyebrow: START AT THE BEGINNING
+    title: |-
+      Public rules.
+      Verifiable launches.
+    description: We made token creation accessible to everyone. FIRSTBLOCK starts where fairness can be examined, with public launch rules and a traceable genesis transaction.
+    graphic: flow
+  - eyebrow: GENESIS RECORDS
+    title: |-
+      See what actually
+      happened at launch.
+    description: A token can have many holders and still begin with an uneven distribution. Follow recorded balances and transactions back to the creation slot, with data coverage shown alongside the results.
+    graphic: records
+background: glow
+faqHeading: A few things worth knowing.
+faqIntro: What FIRSTBLOCK records, what it verifies, and what you’ll pay to launch.
+stamp:
+  enabled: true
+  ringText: PUBLIC RULES · GENESIS RECORDS ·
+  title: READ THE PROTOCOL
+  label: Read the FIRSTBLOCK protocol
+  href: /protocol
+seo:
+  image: /og-image.jpg
+  imageAlt: FIRSTBLOCK. Fairness Starts at Block Zero.
+  imageWidth: 1200
+  imageHeight: 630

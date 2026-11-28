@@ -1,0 +1,9 @@
+{
+  "title": "Genesis Transaction",
+  "language": "json",
+  "icon": "transaction",
+  "code": "{\n  \"type\": \"pump:create_v2\",\n  \"mint\": \"<mint address>\",\n  \"developerWallet\": \"<creator public key>\",\n  \"genesisSlot\": null,\n  \"transactionSignature\": \"<transaction signature>\",\n  \"tokenProgram\": \"SPL Token-2022\"\n}",
+  "description": "The creation instruction ties the mint and creator to an actual slot and transaction signature.",
+  "href": "/protocol#launch",
+  "order": 2
+}

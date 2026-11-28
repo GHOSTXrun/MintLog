@@ -1,0 +1,54 @@
+---
+import Button from "@/components/Button.astro";
+interface Props {
+  label: string;
+  value?: string;
+  page?: boolean;
+  class?: string;
+}
+const { label, value, page, class: className } = Astro.props;
+---
+
+{
+  (value || page) && (
+    <Button
+      class={className}
+      emphasis="secondary"
+      data-firstblock-copy={value ?? ""}
+      data-copy-page={page ? "true" : undefined}
+    >
+      <span data-copy-label>{label}</span>
+      <span class="sr-only" role="status" aria-live="polite" data-copy-status />
+    </Button>
+  )
+}
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-firstblock-copy]",
+  )) {
+    const label = button.querySelector("[data-copy-label]");
+    const status = button.querySelector("[data-copy-status]");
+    const original = label?.textContent ?? "Copy";
+    let timer: ReturnType<typeof setTimeout>;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(
+          button.dataset.copyPage
+            ? location.href
+            : (button.dataset.firstblockCopy ?? ""),
+        );
+        if (label) label.textContent = "Copied";
+        if (status) status.textContent = "Copied to clipboard.";
+      } catch {
+        if (label) label.textContent = "Copy unavailable";
+        if (status) status.textContent = "Clipboard access is unavailable.";
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (label) label.textContent = original;
+        if (status) status.textContent = "";
+      }, 1600);
+    });
+  }
+</script>

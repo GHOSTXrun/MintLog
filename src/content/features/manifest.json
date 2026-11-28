@@ -1,0 +1,6 @@
+{
+  "title": "Launch Manifest",
+  "description": "Define the rules before the first transaction. Publish your initial buy plan and sign your developer commitment with your wallet.",
+  "icon": "book",
+  "order": 1
+}

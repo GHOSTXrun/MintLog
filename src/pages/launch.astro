@@ -1,0 +1,18 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ContentFirstblockPage from "@/components/Firstblock/ContentFirstblockPage.astro";
+import ContentLaunch from "@/components/Firstblock/ContentLaunch.astro";
+import { missingLaunchSettings } from "@/firstblock/server/env";
+
+export const prerender = false;
+const missing = missingLaunchSettings();
+const description =
+  "Create a token on Solana Mainnet and publish a wallet-signed Launch Manifest.";
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<BaseLayout title="Launch" description={description}>
+  <ContentFirstblockPage title="Launch a Token" description={description}>
+    <ContentLaunch missing={missing} />
+  </ContentFirstblockPage>
+</BaseLayout>

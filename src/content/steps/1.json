@@ -1,0 +1,6 @@
+{
+  "title": "Connect your wallet.",
+  "description": "Choose Phantom, Solflare, or another compatible Solana wallet.",
+  "command": "/launch",
+  "order": 1
+}

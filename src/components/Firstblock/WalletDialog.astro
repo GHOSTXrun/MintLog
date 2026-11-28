@@ -1,0 +1,136 @@
+---
+import Button from "@/components/Button.astro";
+import Modal from "@/components/Interactive/Modal.astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+---
+
+<Modal id="wallet-picker" label="Solana wallet" class="wallet-dialog_wrap">
+  <Heading variant="h4">Solana wallet</Heading>
+  <Paragraph variant="small"
+    >Connect a Solana Mainnet wallet to sign your launch.</Paragraph
+  >
+  <p class="wallet-dialog_account" data-wallet-account hidden></p>
+  <div class="wallet-dialog_list" data-wallet-list></div>
+  <p data-wallet-empty>
+    No compatible wallet detected. Open this page in Phantom, Solflare, or a
+    browser with a Wallet Standard extension.
+  </p>
+  <p role="status" data-wallet-error></p>
+  <Button emphasis="secondary" data-wallet-disconnect hidden>Disconnect</Button>
+</Modal>
+
+<script>
+  import { walletError, walletSession } from "@/firstblock/client/wallet";
+  import { shortKey } from "@/firstblock/types";
+  const modal = document.querySelector<HTMLDialogElement>("#wallet-picker")!;
+  const list = modal.querySelector<HTMLElement>("[data-wallet-list]")!;
+  const empty = modal.querySelector<HTMLElement>("[data-wallet-empty]")!;
+  const account = modal.querySelector<HTMLElement>("[data-wallet-account]")!;
+  const disconnect = modal.querySelector<HTMLButtonElement>(
+    "[data-wallet-disconnect]",
+  )!;
+  const error = modal.querySelector<HTMLElement>("[data-wallet-error]")!;
+  let busy = false;
+
+  function render() {
+    const current = walletSession.current();
+    const wallets = walletSession.list();
+    account.hidden = !current;
+    disconnect.hidden = !current;
+    empty.hidden = !!current || wallets.length > 0;
+    list.hidden = !!current;
+    account.textContent = current
+      ? current.wallet.name + " · " + current.account.address
+      : "";
+    list.replaceChildren();
+    for (const wallet of wallets) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "button_wrap secondary";
+      button.textContent = wallet.name;
+      button.disabled = busy;
+      button.addEventListener("click", async () => {
+        if (busy) return;
+        error.textContent = "";
+        busy = true;
+        for (const candidate of list.querySelectorAll("button"))
+          candidate.disabled = true;
+        try {
+          await walletSession.connect(wallet);
+          modal.close();
+        } catch (reason) {
+          error.textContent = walletError(
+            reason,
+            "The wallet could not connect.",
+          );
+        } finally {
+          busy = false;
+          render();
+          if (modal.open)
+            [...list.querySelectorAll("button")]
+              .find((candidate) => candidate.textContent === wallet.name)
+              ?.focus();
+        }
+      });
+      list.append(button);
+    }
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      "[data-wallet-open]",
+    )) {
+      const label = current
+        ? "Wallet " + shortKey(current.account.address)
+        : "Connect wallet";
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.classList.toggle("wallet-connected", !!current);
+      const caption = button.querySelector("[data-wallet-label]");
+      if (caption)
+        caption.textContent = current
+          ? shortKey(current.account.address)
+          : "Connect Wallet";
+    }
+  }
+  disconnect.addEventListener("click", async () => {
+    error.textContent = "";
+    await walletSession.disconnect();
+    list.querySelector("button")?.focus();
+  });
+  modal.addEventListener("modal-open", () => {
+    error.textContent = "";
+    render();
+  });
+  walletSession.subscribe(render);
+  render();
+</script>
+
+<style is:global>
+  @layer components {
+    .wallet-dialog_wrap {
+      & .text,
+      & [data-wallet-empty],
+      & [data-wallet-error] {
+        color: var(--text-2);
+      }
+      & .wallet-dialog_list {
+        display: grid;
+        gap: 0.65rem;
+        margin-block: 1.2rem;
+      }
+      & [hidden] {
+        display: none !important;
+      }
+      & .wallet-dialog_account {
+        overflow-wrap: anywhere;
+        font: 0.85rem/1.5 var(--font-code);
+        margin-block: 1.15rem;
+      }
+      & [data-wallet-error]:empty {
+        display: none;
+      }
+      & [data-wallet-error] {
+        margin-block: 0.9rem;
+      }
+    }
+  }
+</style>

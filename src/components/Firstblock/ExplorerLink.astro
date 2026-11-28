@@ -1,0 +1,25 @@
+---
+interface Props {
+  kind: "address" | "tx" | "block";
+  value?: number | string | null;
+}
+const { kind, value } = Astro.props;
+const valid =
+  typeof value === "number"
+    ? Number.isSafeInteger(value) && value >= 0
+    : typeof value === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,88}$/.test(value);
+---
+
+{
+  valid ? (
+    <a
+      href={`https://explorer.solana.com/${kind}/${value}`}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {value}
+    </a>
+  ) : (
+    "Unavailable"
+  )
+}

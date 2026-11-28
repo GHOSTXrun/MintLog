@@ -1,0 +1,6 @@
+{
+  "title": "Create your token on Solana.",
+  "description": "Review the mainnet transaction in your wallet and authorize its submission.",
+  "command": "create_v2",
+  "order": 3
+}

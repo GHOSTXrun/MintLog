@@ -1,0 +1,6 @@
+{
+  "title": "Block Zero",
+  "description": "See what happened at the beginning. Inspect available genesis-slot trades, wallet balances, and supply concentration.",
+  "icon": "activity",
+  "order": 3
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Initial Distribution",
+  "language": "json",
+  "icon": "distribution",
+  "code": "{\n  \"completeness\": \"Unavailable\",\n  \"decimals\": null,\n  \"observedSupplyRaw\": null,\n  \"distribution\": [],\n  \"buys\": []\n}",
+  "description": "Wallet balances are reconstructed from transaction metadata. Missing balance data stays unavailable.",
+  "href": "/protocol#analysis",
+  "order": 3
+}

@@ -1,0 +1,190 @@
+---
+import Section from "@/components/Wrapper/Section.astro";
+import ContentWrapper from "@/components/Wrapper/ContentWrapper.astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import GraphicMark from "@/components/Graphic/GraphicMark.astro";
+interface Props {
+  title: string;
+  description: string;
+  context?: string;
+}
+const { title, description, context } = Astro.props;
+---
+
+<Section
+  class="firstblock-page_wrap"
+  paddingTop="medium"
+  paddingBottom="medium"
+>
+  <ContentWrapper class="firstblock-page_header">
+    <div class="firstblock-page_context">
+      <GraphicMark />{context ?? "Solana Mainnet"}
+    </div>
+    <Heading tag="h1" variant="h1">{title}</Heading>
+    <Paragraph class="firstblock-page_intro" maxWidth={65}
+      >{description}</Paragraph
+    >
+  </ContentWrapper>
+  <div class="firstblock-page_content"><slot /></div>
+</Section>
+
+<style is:global>
+  @layer components {
+    .firstblock-page_wrap {
+      & .firstblock-page_header {
+        margin-bottom: 2.7rem;
+        width: 100%;
+      }
+      & .firstblock-page_header .heading {
+        margin: 0.85rem 0 0.7rem;
+      }
+      & .firstblock-page_intro {
+        margin: 0;
+        color: var(--text-2);
+      }
+      & .firstblock-page_context {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        color: var(--brand-500);
+        font: 0.675rem/1.5 var(--font-code);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      & .firstblock-page_context .project-mark {
+        width: 1.1rem;
+        height: 1.1rem;
+      }
+      & .firstblock-page_content {
+        width: 100%;
+        min-width: 0;
+      }
+      & .firstblock-page_panel {
+        min-width: 0;
+        border: var(--border-width) solid var(--border);
+        border-radius: 0.8rem;
+        background: var(--background-2);
+        padding: clamp(1rem, 2.7vw, 2rem);
+      }
+      & .firstblock-page_panel > .heading {
+        margin-top: 0;
+      }
+      & .firstblock-page_panel + .firstblock-page_panel {
+        margin-top: 1.1rem;
+      }
+      & .firstblock-page_panel p {
+        color: var(--text-2);
+      }
+      & .firstblock-page_notice {
+        padding: 1rem 1.2rem;
+        border: var(--border-width) solid var(--border);
+        border-left: 0.18rem solid var(--brand-500);
+        border-radius: 0.45rem;
+        background: var(--background-2);
+        margin-block: 0 1.2rem;
+        color: var(--text-2);
+        font-size: 0.92rem;
+      }
+      & .firstblock-page_notice code {
+        overflow-wrap: anywhere;
+      }
+      & .firstblock-page_details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1.75rem;
+        row-gap: 0;
+        margin-block: 0.9rem 0;
+      }
+      & .firstblock-page_details > div {
+        min-width: 0;
+        border-top: var(--border-width) solid var(--border);
+        padding: 0.85rem 0;
+      }
+      & .firstblock-page_details dt {
+        color: var(--text-2);
+        font: 0.75rem/1.4 var(--font-code);
+        margin-bottom: 0.4rem;
+      }
+      & .firstblock-page_details dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      & .firstblock-page_key {
+        font: 0.82rem/1.5 var(--font-code);
+        overflow-wrap: anywhere;
+      }
+      & .firstblock-page_key a {
+        text-decoration: underline;
+        text-underline-offset: 0.16em;
+      }
+      & .firstblock-page_actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+        margin-block: 1rem 0;
+      }
+      & .firstblock-page_status {
+        display: inline-block;
+        padding: 0.25rem 0.55rem;
+        border: var(--border-width) solid var(--border);
+        border-radius: 0.3rem;
+        font: 0.75rem/1.3 var(--font-code);
+        white-space: nowrap;
+      }
+      & .firstblock-page_status[data-state="Verified"] {
+        border-color: var(--brand-500);
+      }
+      & .firstblock-page_code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin-block: 0.7rem 0;
+        max-height: 22rem;
+        overflow-y: auto;
+        padding: 1rem;
+        border: var(--border-width) solid var(--border);
+        background: var(--background);
+        border-radius: 0.45rem;
+        font: 0.8rem/1.6 var(--font-code);
+      }
+      & .firstblock-page_table {
+        overflow: auto;
+        margin-top: 1rem;
+        max-height: 30rem;
+      }
+      & .firstblock-page_table table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+      & .firstblock-page_table :is(th, td) {
+        padding: 0.75rem;
+        border-top: var(--border-width) solid var(--border);
+        font-size: 0.85rem;
+      }
+      & .firstblock-page_table th {
+        font-size: 0.75rem;
+        color: var(--text-2);
+        min-width: 6rem;
+      }
+      & .firstblock-page_table td {
+        overflow-wrap: anywhere;
+      }
+      & a:not(.button_wrap) {
+        text-underline-offset: 0.16em;
+      }
+      & [hidden] {
+        display: none !important;
+      }
+      @media (width < 38rem) {
+        & .firstblock-page_header {
+          margin-bottom: 1.75rem;
+        }
+        & .firstblock-page_details {
+          grid-template-columns: 1fr;
+        }
+      }
+    }
+  }
+</style>

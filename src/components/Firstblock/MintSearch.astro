@@ -1,0 +1,92 @@
+---
+import Button from "@/components/Button.astro";
+import Input from "@/components/Form/Input.astro";
+interface Props {
+  mint?: string;
+  signature?: string;
+  route?: string;
+  historyLookup?: boolean;
+}
+const {
+  mint,
+  signature,
+  route = "/block-zero",
+  historyLookup = false,
+} = Astro.props;
+---
+
+<form
+  class="mint-search_wrap firstblock-page_panel"
+  method="get"
+  action={route}
+>
+  <div class="mint-search_fields">
+    <Input
+      label="Token mint address"
+      name="mint"
+      variant="search"
+      value={mint}
+      placeholder="Enter a Solana mint address"
+      required
+      minlength={32}
+      maxlength={44}
+      spellcheck={false}
+      autocomplete="off"
+    />
+    <Button type="submit"
+      >{route === "/explorer" ? "Find Mint" : "Inspect Genesis"}</Button
+    >
+  </div>
+  {
+    historyLookup && (
+      <details open={!!signature}>
+        <summary>Provide a creation signature</summary>
+        <Input
+          label="Creation transaction signature (optional)"
+          name="signature"
+          value={signature}
+          placeholder="Use this for older or active tokens"
+          minlength={64}
+          maxlength={88}
+          spellcheck={false}
+          autocomplete="off"
+        />
+      </details>
+    )
+  }
+</form>
+
+<style is:global>
+  @layer components {
+    .mint-search_wrap {
+      & .mint-search_fields {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        align-items: end;
+      }
+      & .field {
+        margin: 0;
+        min-width: 0;
+      }
+      & details {
+        margin-top: 1rem;
+        color: var(--text-2);
+      }
+      & details .field {
+        margin-top: 0.65rem;
+      }
+      & summary {
+        cursor: pointer;
+      }
+      @media (width < 38rem) {
+        & .mint-search_fields {
+          grid-template-columns: 1fr;
+        }
+        & .mint-search_fields button {
+          justify-self: start;
+        }
+      }
+    }
+  }
+</style>

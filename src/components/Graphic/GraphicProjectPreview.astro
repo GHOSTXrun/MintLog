@@ -1,0 +1,548 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Button from "@/components/Button.astro";
+import BrowserFrame from "@/components/Media/BrowserFrame.astro";
+import ThemeImage from "@/components/Media/ThemeImage.astro";
+import GraphicMark from "./GraphicMark.astro";
+import { siteConfig } from "@/firstblock/config";
+
+interface Props {
+  render?: boolean;
+  project: CollectionEntry<"project">["data"];
+}
+const { render = true, project } = Astro.props;
+const { preview } = project;
+---
+
+{
+  render && preview && (
+    <figure class="project-preview_wrap">
+      <BrowserFrame variant={preview.frame} address={preview.address}>
+        {preview.image ? (
+          <ThemeImage
+            src={preview.image}
+            light={preview.imageLight}
+            alt={preview.imageAlt ?? preview.caption}
+            eager
+          />
+        ) : (
+          <div
+            class="project-preview_artboard"
+            data-launch-preview-demo
+            aria-hidden="true"
+          >
+            <div class="project-preview_header">
+              <span class="project-preview_brand">
+                <GraphicMark /> FIRSTBLOCK
+              </span>
+              <span class="project-preview_network">
+                <i /> Solana Mainnet
+              </span>
+            </div>
+            <div class="project-preview_body">
+              <aside class="project-preview_sidebar">
+                {siteConfig.navigation.map(({ label }) => (
+                  <span
+                    class:list={[
+                      label === "Launch" && "project-preview_selected",
+                    ]}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </aside>
+              <div class="project-preview_content">
+                <div class="project-preview_top">
+                  <div>
+                    <strong>{preview.title}</strong>
+                    <p>{preview.subtitle}</p>
+                  </div>
+                  <span class="project-preview_action" data-demo-step="wallet">
+                    Connect Wallet
+                  </span>
+                </div>
+                <div class="project-preview_grid">
+                  <div class="project-preview_panel">
+                    <strong>Token details</strong>
+                    <div class="project-preview_pair">
+                      <div>
+                        <>
+                          <span>Token Name</span>
+                          <div
+                            class="project-preview_control"
+                            data-demo-step="name"
+                          >
+                            Enter a name
+                          </div>
+                        </>
+                      </div>
+                      <div>
+                        <>
+                          <span>Token Symbol</span>
+                          <div
+                            class="project-preview_control"
+                            data-demo-step="symbol"
+                          >
+                            Enter a symbol
+                          </div>
+                        </>
+                      </div>
+                    </div>
+                    <div>
+                      <>
+                        <span>Description</span>
+                        <div class="project-preview_control project-preview_textarea">
+                          Describe your token
+                        </div>
+                      </>
+                    </div>
+                    <div>
+                      <>
+                        <span>Token Image</span>
+                        <div class="project-preview_control">
+                          Choose an image
+                        </div>
+                      </>
+                    </div>
+                  </div>
+                  <div class="project-preview_panel">
+                    <strong>Launch Manifest</strong>
+                    <div>
+                      <>
+                        <span>Initial Buy Amount</span>
+                        <div
+                          class="project-preview_control project-preview_value"
+                          data-demo-step="buy"
+                        >
+                          0 SOL
+                        </div>
+                      </>
+                    </div>
+                    <div>
+                      <>
+                        <span>Developer Commitment</span>
+                        <div
+                          class="project-preview_control project-preview_textarea"
+                          data-demo-step="commitment"
+                        >
+                          Describe your commitments
+                        </div>
+                      </>
+                    </div>
+                    <div class="project-preview_note">
+                      Review estimated costs before signing.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span class="project-preview_cursor" data-demo-cursor hidden>
+              <span class="project-preview_ripple" data-demo-ripple />
+              <svg viewBox="0 0 22 26" fill="none" focusable="false">
+                <path
+                  d="M0 0 7 24l4.4-6.9 8.5-1.6L0 0Z"
+                  fill="var(--text)"
+                  stroke="var(--background)"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+          </div>
+        )}
+      </BrowserFrame>
+      <figcaption class="project-preview_caption">
+        <span class="project-preview_caption-copy">
+          <span class="project-preview_indicator" />
+          {preview.caption}
+        </span>
+        {!preview.image && (
+          <Button
+            variant="link"
+            class="project-preview_toggle"
+            data-demo-toggle
+            hidden
+          >
+            <span data-demo-toggle-label>Pause demo</span>
+          </Button>
+        )}
+      </figcaption>
+    </figure>
+  )
+}
+
+<script>
+  const demoSteps = [
+    { name: "wallet", at: 950, click: true },
+    { name: "name", at: 2600, click: true, text: "Example Token" },
+    { name: "symbol", at: 4300, click: true, text: "EXMPL" },
+    { name: "buy", at: 5900, click: false },
+    {
+      name: "commitment",
+      at: 7750,
+      click: true,
+      text: "Publish the launch rules.",
+    },
+  ];
+  const duration = 11_000;
+  const travelTime = 660;
+  const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+  function addLaunchDemo(artboard: HTMLElement) {
+    if (
+      typeof IntersectionObserver === "undefined" ||
+      typeof ResizeObserver === "undefined"
+    )
+      return;
+    const cursor = artboard.querySelector<HTMLElement>("[data-demo-cursor]");
+    const ripple = artboard.querySelector<HTMLElement>("[data-demo-ripple]");
+    const toggle = artboard
+      .closest("figure")
+      ?.querySelector<HTMLButtonElement>("[data-demo-toggle]");
+    const label = toggle?.querySelector("[data-demo-toggle-label]");
+    if (!cursor || !ripple || !toggle || !label) return;
+
+    const steps = demoSteps.flatMap((step) => {
+      const target = artboard.querySelector<HTMLElement>(
+        `[data-demo-step="${step.name}"]`,
+      );
+      return target
+        ? [{ ...step, target, placeholder: target.textContent?.trim() ?? "" }]
+        : [];
+    });
+    if (steps.length !== demoSteps.length) return;
+
+    const getPath = () => {
+      const board = artboard.getBoundingClientRect();
+      const points = steps.map(({ target }) => {
+        const rect = target.getBoundingClientRect();
+        return {
+          x: rect.left - board.left + rect.width / 2,
+          y: rect.top - board.top + rect.height / 2,
+        };
+      });
+      const [wallet] = points;
+      const start = {
+        x: wallet.x - Math.min(board.width * 0.13, 82),
+        y: wallet.y + Math.min(board.height * 0.09, 38),
+      };
+      return { start, points };
+    };
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let path = getPath();
+    let visible = false;
+    let manuallyPaused = false;
+    let activeIndex = -1;
+    let elapsed = 0;
+    let frame: number | null = null;
+    let previousTime: number | null = null;
+
+    const renderDemo = () => {
+      const upcoming = steps.findIndex((step) => elapsed < step.at);
+      const index = (upcoming < 0 ? steps.length : upcoming) - 1;
+      const from = path.points[index] ?? path.start;
+      const next = steps[index + 1];
+      const to = path.points[index + 1] ?? from;
+      const progress = next
+        ? clamp((elapsed - next.at + travelTime) / travelTime)
+        : 0;
+      const eased = progress * progress * (3 - 2 * progress);
+      const x = from.x + (to.x - from.x) * eased;
+      const y = from.y + (to.y - from.y) * eased;
+      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      cursor.style.opacity = String(
+        clamp(Math.min(elapsed / 200, (duration - elapsed) / 250)),
+      );
+
+      if (activeIndex !== index) {
+        steps[activeIndex]?.target.removeAttribute("data-demo-active");
+        steps[index]?.target.setAttribute("data-demo-active", "");
+        activeIndex = index;
+      }
+      const active = steps[index];
+      const rippleProgress = active?.click
+        ? clamp((elapsed - active.at) / 480)
+        : 1;
+      ripple.style.opacity = String((1 - rippleProgress) * 0.9);
+      ripple.style.scale = String(0.3 + 0.95 * rippleProgress);
+
+      for (const { at, text, target, placeholder } of steps) {
+        if (!text) continue;
+        const letters = Math.floor(
+          clamp((elapsed - at - 210) / 850) * text.length,
+        );
+        const value = letters ? text.slice(0, letters) : placeholder;
+        if (target.textContent !== value) target.textContent = value;
+        target.toggleAttribute("data-demo-filled", letters > 0);
+      }
+    };
+
+    const tick = (time: number) => {
+      if (previousTime !== null)
+        elapsed = (elapsed + time - previousTime) % duration;
+      previousTime = time;
+      renderDemo();
+      frame = requestAnimationFrame(tick);
+    };
+
+    const syncPlayback = () => {
+      const reduce = reducedMotion.matches;
+      toggle.hidden = reduce;
+      label.textContent = manuallyPaused ? "Play demo" : "Pause demo";
+      if (visible && !document.hidden && !manuallyPaused && !reduce) {
+        cursor.hidden = false;
+        if (frame === null) frame = requestAnimationFrame(tick);
+        return;
+      }
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      previousTime = null;
+      if (reduce) {
+        cursor.hidden = true;
+        elapsed = 0;
+        renderDemo();
+      }
+    };
+
+    const visibility = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.intersectionRatio >= 0.5;
+        syncPlayback();
+      },
+      { threshold: 0.5 },
+    );
+    visibility.observe(artboard);
+
+    const resize = new ResizeObserver(() => {
+      path = getPath();
+      if (!cursor.hidden) renderDemo();
+    });
+    resize.observe(artboard);
+    for (const { target } of steps) resize.observe(target);
+
+    toggle.addEventListener("click", () => {
+      manuallyPaused = !manuallyPaused;
+      syncPlayback();
+    });
+    reducedMotion.addEventListener("change", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
+    syncPlayback();
+  }
+
+  document
+    .querySelectorAll<HTMLElement>("[data-launch-preview-demo]")
+    .forEach(addLaunchDemo);
+</script>
+
+<style is:global>
+  @layer components {
+    .project-preview_wrap {
+      width: 100%;
+      max-width: 74rem;
+      margin: 0 auto;
+
+      & .project-preview_artboard {
+        position: relative;
+        aspect-ratio: 1.78;
+        container-type: inline-size;
+        background: var(--background);
+        color: var(--text);
+        font: 1.15cqw/1.5 var(--primary-family);
+        text-align: left;
+      }
+      & .project-preview_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 5.2cqw;
+        padding-inline: 1.7cqw;
+        border-bottom: var(--border-width) solid var(--border);
+      }
+      & .project-preview_brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5cqw;
+        font-size: 1.16cqw;
+        font-weight: 500;
+      }
+      & .project-preview_brand .project-mark {
+        width: 1.85cqw;
+        height: 1.85cqw;
+      }
+      & .project-preview_network {
+        display: flex;
+        align-items: center;
+        gap: 0.45cqw;
+        font: 0.95cqw/1.5 var(--font-code);
+        color: var(--text-2);
+      }
+      & .project-preview_network i {
+        width: 0.45cqw;
+        height: 0.45cqw;
+        background: var(--brand-500);
+        border-radius: 50%;
+      }
+      & .project-preview_body {
+        display: flex;
+        height: calc(100% - 5.2cqw);
+      }
+      & .project-preview_sidebar {
+        flex: 0 0 17cqw;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45cqw;
+        padding: 1.5cqw 1.2cqw;
+        color: var(--text-2);
+        border-right: var(--border-width) solid var(--border);
+        background: var(--background-2);
+      }
+      & .project-preview_sidebar span {
+        padding: 0.34cqw 0.7cqw;
+      }
+      & .project-preview_selected {
+        background: color-mix(in srgb, var(--brand-500) 9%, var(--background));
+        color: var(--brand-500);
+        border-radius: 0.35cqw;
+      }
+      & .project-preview_content {
+        padding: 4.35cqw 3.45cqw;
+        flex: 1;
+        min-width: 0;
+      }
+      & .project-preview_top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8cqw;
+        margin-bottom: 3.25cqw;
+      }
+      & .project-preview_top strong {
+        font-size: 3.5cqw;
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: -0.16cqw;
+      }
+      & .project-preview_top p {
+        margin: 0.45cqw 0 0;
+        color: var(--text-2);
+      }
+      & .project-preview_action {
+        flex: none;
+        color: var(--background);
+        background: var(--text);
+        border-radius: 0.48cqw;
+        padding: 0.76cqw 1.05cqw;
+      }
+      & .project-preview_grid {
+        display: grid;
+        grid-template-columns: 1.22fr 1fr;
+        gap: 1.35cqw;
+      }
+      & .project-preview_panel {
+        display: grid;
+        align-content: start;
+        gap: 1.4cqw;
+        background: var(--background-2);
+        padding: 1.9cqw;
+        border-radius: 0.65cqw;
+        border: var(--border-width) solid var(--border);
+      }
+      & .project-preview_panel > strong {
+        font-size: 1.62cqw;
+        font-weight: 500;
+        line-height: 1;
+      }
+      & .project-preview_pair {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 1cqw;
+      }
+      & .project-preview_control {
+        margin-top: 0.45cqw;
+        padding: 0.65cqw 0.8cqw;
+        color: var(--text-2);
+        border: var(--border-width) solid var(--border);
+        border-radius: 0.4cqw;
+        background: var(--background);
+        font-size: 1cqw;
+      }
+      & .project-preview_control.project-preview_textarea {
+        min-height: 4.8cqw;
+      }
+      & .project-preview_value {
+        font-family: var(--font-code);
+        color: var(--text);
+      }
+      & .project-preview_note {
+        color: var(--text-2);
+        font-size: 0.95cqw;
+      }
+      & .project-preview_caption {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.75rem;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        margin-top: 1.5rem;
+        font: 0.6875rem/1.5 var(--font-code);
+        color: var(--text-2);
+      }
+      & .project-preview_caption-copy {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      & .project-preview_toggle {
+        min-block-size: 1.5rem;
+        padding-inline: 0.25rem;
+        font: inherit;
+      }
+      & .project-preview_cursor {
+        position: absolute;
+        inset: 0 auto auto 0;
+        z-index: 1;
+        width: clamp(0.95rem, 2.6cqw, 1.8rem);
+        opacity: 0;
+        pointer-events: none;
+      }
+      & .project-preview_cursor svg {
+        position: relative;
+        display: block;
+        width: 100%;
+        overflow: visible;
+        filter: drop-shadow(
+          0 0.12rem 0.22rem color-mix(in srgb, var(--text) 32%, transparent)
+        );
+      }
+      & .project-preview_ripple {
+        position: absolute;
+        inset: 0 auto auto 0;
+        translate: -50% -50%;
+        width: clamp(1rem, 4.2cqw, 2.6rem);
+        aspect-ratio: 1;
+        border: max(var(--border-width), 0.14cqw) solid var(--brand-500);
+        border-radius: 50%;
+        opacity: 0;
+      }
+      & [data-demo-active] {
+        outline: var(--border-width) solid var(--brand-500);
+        outline-offset: max(var(--border-width), 0.18cqw);
+      }
+      & [data-demo-filled] {
+        color: var(--text);
+      }
+      & :is(.project-preview_cursor, .project-preview_toggle)[hidden] {
+        display: none;
+      }
+      & .project-preview_indicator {
+        flex: none;
+        width: 0.3rem;
+        height: 0.3rem;
+        border-radius: 50%;
+        background: var(--brand-500);
+      }
+    }
+  }
+</style>

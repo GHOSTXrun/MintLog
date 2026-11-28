@@ -1,0 +1,258 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ContentFirstblockPage from "@/components/Firstblock/ContentFirstblockPage.astro";
+import CopyValue from "@/components/Firstblock/CopyValue.astro";
+import ExplorerLink from "@/components/Firstblock/ExplorerLink.astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import { proofFor } from "@/firstblock/server/launch";
+import { publicKey, signatureBytes } from "@/firstblock/server/chain";
+import { sol, formatUnits } from "@/firstblock/types";
+export const prerender = false;
+
+const requestedMint = Astro.params.mint ?? "";
+let mint: ReturnType<typeof publicKey> | null = null;
+try {
+  mint = publicKey(requestedMint);
+} catch {
+  Astro.response.status = 400;
+}
+const suppliedSignature = Astro.url.searchParams.get("signature")?.trim();
+let knownSignature: string | undefined;
+if (suppliedSignature) {
+  try {
+    signatureBytes(suppliedSignature);
+    knownSignature = suppliedSignature;
+  } catch {}
+}
+const proof = mint ? await proofFor(mint, knownSignature) : null;
+const manifest = proof?.record?.manifest;
+const record = proof?.record;
+const creation = proof?.creation;
+const notes = [proof?.note, record?.issue].filter(Boolean);
+const signature = record?.signature ?? creation?.signature;
+const title = manifest?.tokenName ?? creation?.name ?? "Genesis Proof";
+const description =
+  "Verify the signed Launch Manifest and compare declared holdings with the recorded Solana creation.";
+const blockQuery = new URLSearchParams({ mint: requestedMint });
+if (signature && (record?.state === "finalized" || creation))
+  blockQuery.set("signature", signature);
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<BaseLayout
+  title={title === "Genesis Proof" ? title : title + " Genesis Proof"}
+  description={description}
+  noindex
+>
+  <ContentFirstblockPage title="Genesis Proof" description={description}>
+    {
+      proof ? (
+        <>
+          <section class="firstblock-page_panel">
+            <Heading variant="h4">
+              {manifest?.tokenName ?? creation?.name ?? "Launch record"}
+              {manifest?.tokenSymbol || creation?.symbol
+                ? " · " + (manifest?.tokenSymbol ?? creation?.symbol)
+                : ""}
+            </Heading>
+            <dl class="firstblock-page_details">
+              <div>
+                <>
+                  <dt>Mint Address</dt>
+                  <dd class="firstblock-page_key">
+                    <ExplorerLink kind="address" value={requestedMint} />
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Developer Wallet</dt>
+                  <dd class="firstblock-page_key">
+                    <ExplorerLink
+                      kind="address"
+                      value={manifest?.developerWallet ?? creation?.creator}
+                    />
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Genesis Slot</dt>
+                  <dd class="firstblock-page_key">
+                    <ExplorerLink
+                      kind="block"
+                      value={
+                        record?.state === "finalized"
+                          ? record.slot
+                          : creation?.slot
+                      }
+                    />
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Transaction Signature</dt>
+                  <dd class="firstblock-page_key">
+                    <ExplorerLink kind="tx" value={signature} />
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Finalized Creation</dt>
+                  <dd>
+                    <span
+                      class="firstblock-page_status"
+                      data-state={proof.binding}
+                    >
+                      {proof.binding}
+                    </span>
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Signature Verification</dt>
+                  <dd>
+                    <span
+                      class="firstblock-page_status"
+                      data-state={proof.signatureVerification}
+                    >
+                      {proof.signatureVerification}
+                    </span>
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Manifest Hash</dt>
+                  <dd class="firstblock-page_key">
+                    {record?.manifestHash ?? "Unavailable"}
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Declared Initial Buy Cap</dt>
+                  <dd>{sol(manifest?.declaredInitialBuyLamports ?? null)}</dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Declared Initial Holdings</dt>
+                  <dd>
+                    {formatUnits(manifest?.declaredInitialHoldingsRaw, 6)}
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Observed Initial Holdings</dt>
+                  <dd>
+                    {formatUnits(
+                      record?.observedHoldings ?? creation?.creatorHoldingsRaw,
+                      creation?.decimals ?? 6,
+                    )}
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Commitment Status</dt>
+                  <dd>
+                    <span
+                      class="firstblock-page_status"
+                      data-state={proof.commitmentStatus}
+                    >
+                      {proof.commitmentStatus}
+                    </span>
+                  </dd>
+                </>
+              </div>
+              <div>
+                <>
+                  <dt>Manifest Storage</dt>
+                  <dd>
+                    {record?.walletSignature
+                      ? "Off-chain · wallet-signed"
+                      : "Unavailable"}
+                  </dd>
+                </>
+              </div>
+            </dl>
+            {notes.map((note) => (
+              <Paragraph variant="small">{note}</Paragraph>
+            ))}
+            {!record && (
+              <Paragraph variant="small">
+                A FIRSTBLOCK wallet-signed manifest is unavailable for this
+                mint.
+              </Paragraph>
+            )}
+            <Paragraph variant="small">
+              The holdings check compares the creator’s balance at the end of
+              the creation transaction. Verified applies only to the stated
+              fact. Wallet ownership, ongoing commitments, and market behavior
+              are outside its scope.
+            </Paragraph>
+            <div class="firstblock-page_actions">
+              <CopyValue label="Copy proof link" page />
+              <CopyValue label="Copy mint" value={requestedMint} />
+              <CopyValue
+                label="Copy transaction"
+                value={signature ?? undefined}
+              />
+              <Button
+                element="link"
+                href={"/block-zero?" + blockQuery.toString()}
+                arrow="right"
+              >
+                Inspect Block Zero
+              </Button>
+            </div>
+          </section>
+          {record?.walletSignature && (
+            <section class="firstblock-page_panel">
+              <Heading variant="h4">Signed Launch Manifest</Heading>
+              <Paragraph>{manifest?.developerCommitment}</Paragraph>
+              <dl class="firstblock-page_details">
+                <div>
+                  <dt>Wallet Signature</dt>
+                  <dd class="firstblock-page_key">{record.walletSignature}</dd>
+                </div>
+                <div>
+                  <dt>Manifest Timestamp</dt>
+                  <dd>{manifest?.timestamp}</dd>
+                </div>
+              </dl>
+              <pre class="firstblock-page_code">
+                <code>{record.canonical}</code>
+              </pre>
+              <div class="firstblock-page_actions">
+                <CopyValue label="Copy manifest" value={record.canonical} />
+                <CopyValue
+                  label="Copy manifest hash"
+                  value={record.manifestHash}
+                />
+                <CopyValue
+                  label="Copy wallet signature"
+                  value={record.walletSignature}
+                />
+              </div>
+            </section>
+          )}
+        </>
+      ) : (
+        <section class="firstblock-page_panel">
+          <Heading variant="h4">Enter a valid Solana mint</Heading>
+          <Button element="link" href="/explorer" arrow="right">
+            Open Explorer
+          </Button>
+        </section>
+      )
+    }
+  </ContentFirstblockPage>
+</BaseLayout>

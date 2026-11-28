@@ -1,0 +1,38 @@
+---
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** Classes for this element. */
+  class?: string;
+}
+const { render = true, class: className } = Astro.props;
+---
+
+{
+  render && (
+    <svg
+      class:list={["project-mark", className]}
+      viewBox="0 0 40 42"
+      aria-hidden="true"
+    >
+      <path
+        d="M20 3 36 12.4v17.2L20 39 4 29.6V12.4ZM4 12.4 20 22l16-9.6M20 22v17m-9-21v7.3l4.7 2.8"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.65"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  )
+}
+<style is:global>
+  @layer components {
+    .project-mark {
+      width: 2rem;
+      height: 2rem;
+      color: var(--brand-500);
+      flex-shrink: 0;
+    }
+  }
+</style>

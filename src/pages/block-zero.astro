@@ -1,0 +1,62 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ContentFirstblockPage from "@/components/Firstblock/ContentFirstblockPage.astro";
+import ContentGenesis from "@/components/Firstblock/ContentGenesis.astro";
+import MintSearch from "@/components/Firstblock/MintSearch.astro";
+import { analyzeGenesis } from "@/firstblock/server/genesis";
+import type { GenesisAnalysis } from "@/firstblock/server/genesis";
+import { publicKey, signatureBytes } from "@/firstblock/server/chain";
+import { readRecord } from "@/firstblock/server/records";
+import { AppError } from "@/firstblock/server/http";
+export const prerender = false;
+
+const mint = Astro.url.searchParams.get("mint")?.trim().slice(0, 96) ?? "";
+const signature =
+  Astro.url.searchParams.get("signature")?.trim().slice(0, 128) ?? "";
+const description =
+  "Inspect the first finalized Solana slot for a token and see the trades and balances available from its creation.";
+let analysis: GenesisAnalysis | null = null;
+let error = "";
+if (mint) {
+  try {
+    const address = publicKey(mint);
+    if (signature) signatureBytes(signature);
+    const stored = signature
+      ? null
+      : await readRecord({ mint }).catch(() => null);
+    analysis = await analyzeGenesis(
+      address,
+      signature ||
+        (stored?.state === "finalized"
+          ? (stored.signature ?? undefined)
+          : undefined),
+    );
+  } catch (reason) {
+    error =
+      reason instanceof AppError
+        ? reason.message
+        : "The Solana RPC could not return the requested history. Try again or provide a known creation signature.";
+  }
+}
+Astro.response.headers.set("Cache-Control", "no-store");
+---
+
+<BaseLayout title="Block Zero" description={description} noindex={!!mint}>
+  <ContentFirstblockPage title="Block Zero" description={description}>
+    <MintSearch mint={mint} signature={signature} historyLookup />
+    {
+      error && (
+        <p class="firstblock-page_notice genesis-gap" role="status">
+          <strong>Unavailable.</strong> {error}
+        </p>
+      )
+    }
+    {analysis && <ContentGenesis analysis={analysis} mint={mint} />}
+  </ContentFirstblockPage>
+</BaseLayout>
+
+<style>
+  .genesis-gap {
+    margin-top: 1.15rem;
+  }
+</style>

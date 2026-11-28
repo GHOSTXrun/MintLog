@@ -1,0 +1,6 @@
+{
+  "title": "Generate your Genesis Proof.",
+  "description": "Share the manifest signature, creation record, and the result of the holdings check.",
+  "command": "/proof/<mint>",
+  "order": 5
+}
