@@ -60,7 +60,7 @@ const { render = true, project } = Astro.props;
       {siteConfig.contractAddress ? (
         <CopyValue label="Copy CA" value={siteConfig.contractAddress} />
       ) : (
-        <Button emphasis="secondary" disabled>CA · Coming soon</Button>
+        <Button emphasis="secondary" disabled>CA: TBA</Button>
       )}
       {siteConfig.xUrl ? (
         <Button element="link" href={siteConfig.xUrl} target="_blank"
@@ -217,6 +217,15 @@ const { render = true, project } = Astro.props;
         flex-wrap: wrap;
         justify-content: center;
         margin-top: 0.75rem;
+        --button-2-background: #ff9638;
+        --button-2-border: #ff9638;
+        --button-2-text: #201105;
+        --button-2-background-hover: #ffb66b;
+        --button-2-border-hover: #ffb66b;
+        --button-2-text-hover: #201105;
+        & .button_wrap:disabled {
+          opacity: 1;
+        }
       }
       & .project-hero_license {
         font-size: 0.6875rem;

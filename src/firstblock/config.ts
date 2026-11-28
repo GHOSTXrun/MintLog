@@ -1,6 +1,7 @@
 const officialMint = "";
 const rawAddress = officialMint || import.meta.env.PUBLIC_FIRSTBLOCK_CA?.trim();
-const rawX = import.meta.env.PUBLIC_FIRSTBLOCK_X_URL?.trim();
+const rawX =
+  import.meta.env.PUBLIC_FIRSTBLOCK_X_URL?.trim() || "https://x.com/MintLogfun";
 
 export const siteConfig = {
   contractAddress:
