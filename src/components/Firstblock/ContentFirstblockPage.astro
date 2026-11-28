@@ -8,8 +8,9 @@ interface Props {
   title: string;
   description: string;
   context?: string;
+  hideHeader?: boolean;
 }
-const { title, description, context } = Astro.props;
+const { title, description, context, hideHeader = false } = Astro.props;
 ---
 
 <Section
@@ -17,7 +18,7 @@ const { title, description, context } = Astro.props;
   paddingTop="medium"
   paddingBottom="medium"
 >
-  <ContentWrapper class="firstblock-page_header">
+  <ContentWrapper render={!hideHeader} class="firstblock-page_header">
     <div class="firstblock-page_context">
       <GraphicMark />{context ?? "Solana Mainnet"}
     </div>

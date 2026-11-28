@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import ContentFirstblockPage from "@/components/Firstblock/ContentFirstblockPage.astro";
 import ContentLaunch from "@/components/Firstblock/ContentLaunch.astro";
 import { missingLaunchSettings } from "@/firstblock/server/env";
 
@@ -12,7 +11,5 @@ Astro.response.headers.set("Cache-Control", "no-store");
 ---
 
 <BaseLayout title="Launch" description={description}>
-  <ContentFirstblockPage title="Launch a Token" description={description}>
-    <ContentLaunch missing={missing} />
-  </ContentFirstblockPage>
+  <ContentLaunch missing={missing} />
 </BaseLayout>

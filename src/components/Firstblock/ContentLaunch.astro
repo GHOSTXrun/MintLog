@@ -1,20 +1,59 @@
 ---
+import ContentFirstblockPage from "@/components/Firstblock/ContentFirstblockPage.astro";
+import GraphicMark from "@/components/Graphic/GraphicMark.astro";
+import { siteConfig } from "@/firstblock/config";
 import Button from "@/components/Button.astro";
 import Input from "@/components/Form/Input.astro";
 import Textarea from "@/components/Form/Textarea.astro";
 import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
 interface Props {
-  missing: string[];
+  missing?: string[];
+  staticPreview?: boolean;
 }
-const { missing } = Astro.props;
+const { missing = [], staticPreview = false } = Astro.props;
+const title = "Launch a Token";
+const description = "Create an SPL token on Solana and publish a signed Launch Manifest.";
 ---
 
-<div
+<ContentFirstblockPage title={title} description={description} hideHeader>
+  <div class="launch-workspace">
+    <header class="launch-workspace_bar">
+      <span class="launch-workspace_brand"><GraphicMark /> MintLog</span>
+      <span class="launch-workspace_network">{siteConfig.network}</span>
+    </header>
+    <div class="launch-workspace_body">
+      <nav class="launch-workspace_nav" aria-label="Launch navigation">
+        {siteConfig.navigation.map(({ label, href }) => (
+          <a href={href} aria-current={href === "/launch" ? "page" : undefined}>{label}</a>
+        ))}
+      </nav>
+      <div
   class="firstblock-launch_wrap"
   data-launch
-  data-configured={missing.length ? "false" : "true"}
+  data-configured={staticPreview || missing.length ? "false" : "true"}
+  data-static-preview={staticPreview ? "true" : undefined}
 >
+  <div class="launch-workspace_intro">
+    <div>
+      <Heading tag="h1" variant="h2">{title}</Heading>
+      <Paragraph>{description}</Paragraph>
+    </div>
+      <Button
+        emphasis="secondary"
+        data-wallet-open
+        data-modal-open="wallet-picker"
+        aria-controls="wallet-picker"
+      >
+        <span data-wallet-label>Connect Wallet</span>
+      </Button>
+  </div>
+  {staticPreview && (
+    <p class="firstblock-page_notice" role="status">
+      You can connect your wallet and review a draft here. Mainnet simulation,
+      signing, and token creation become available when the MintLog server is connected.
+    </p>
+  )}
   {
     missing.length > 0 && (
       <div class="firstblock-page_notice" role="status">
@@ -129,17 +168,9 @@ const { missing } = Astro.props;
       </section>
     </fieldset>
     <div class="firstblock-page_actions">
-      <Button
-        emphasis="secondary"
-        data-wallet-open
-        data-modal-open="wallet-picker"
-        aria-controls="wallet-picker"
-      >
-        <span data-wallet-label>Connect Wallet</span>
+      <Button type="submit" data-preview-button disabled>
+        {staticPreview ? "Review Draft" : "Upload & Preview Launch"}
       </Button>
-      <Button type="submit" data-preview-button disabled
-        >Upload &amp; Preview Launch</Button
-      >
     </div>
   </form>
   <p
@@ -251,7 +282,10 @@ const { missing } = Astro.props;
       >
     </div>
   </section>
-</div>
+      </div>
+    </div>
+  </div>
+</ContentFirstblockPage>
 
 <script>
   import "@/firstblock/client/launch";
@@ -259,7 +293,89 @@ const { missing } = Astro.props;
 
 <style is:global>
   @layer components {
+    .launch-workspace {
+      overflow: clip;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-main);
+      background: var(--background);
+    }
+    .launch-workspace_bar,
+    .launch-workspace_brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .launch-workspace_bar {
+      justify-content: space-between;
+      padding: 1rem clamp(1rem, 3vw, 2rem);
+      border-bottom: var(--border-width) solid var(--border);
+    }
+    .launch-workspace_brand .project-mark {
+      width: 1.3rem;
+      height: 1.3rem;
+    }
+    .launch-workspace_network {
+      font: 0.75rem var(--font-code);
+      color: var(--text-2);
+    }
+    .launch-workspace_network::before {
+      content: "•";
+      color: var(--brand-500);
+      margin-inline-end: 0.45rem;
+    }
+    .launch-workspace_body {
+      display: grid;
+      grid-template-columns: 10rem minmax(0, 1fr);
+    }
+    .launch-workspace_nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 1rem 0.75rem;
+      background: var(--background-2);
+      border-inline-end: var(--border-width) solid var(--border);
+    }
+    .launch-workspace_nav a {
+      padding: 0.35rem 0.6rem;
+      border-radius: 0.35rem;
+      color: var(--text-2);
+    }
+    .launch-workspace_nav a:is(:hover, [aria-current="page"]) {
+      color: var(--brand-500);
+      background: color-mix(in srgb, var(--brand-500) 7%, transparent);
+    }
+    .launch-workspace_intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .launch-workspace_intro .heading {
+      margin-top: 0;
+    }
+    .launch-workspace_intro p {
+      color: var(--text-2);
+      margin-bottom: 0;
+    }
+    .launch-workspace_intro > div {
+      flex: 1 1 20rem;
+    }
+    @media (width < 56rem) {
+      .launch-workspace_body {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .launch-workspace_nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-inline-end: 0;
+        border-bottom: var(--border-width) solid var(--border);
+      }
+    }
     .firstblock-launch_wrap {
+      min-width: 0;
+      padding: clamp(1rem, 3vw, 2.25rem);
       & .firstblock-launch_fields {
         display: grid;
         grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
@@ -268,7 +384,7 @@ const { missing } = Astro.props;
         margin: 0;
         gap: 1.2rem;
         min-width: 0;
-        align-items: start;
+        align-items: stretch;
       }
       & .firstblock-launch_fields > .firstblock-page_panel {
         margin: 0;

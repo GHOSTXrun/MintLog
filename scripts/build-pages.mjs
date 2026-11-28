@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 // Use the Node adapter to prerender the public pages. Publish only its
 // client output and provide static landing pages for server features.
-const previewPages = { launch: "launch", "block-zero": "genesis" };
+const previewPages = { "block-zero": "genesis" };
 const serverPages = {
   launch: ["Launch", "Token launches require the hosted MintLog server."],
   explorer: ["Explorer", "Live launch records require the hosted MintLog server."],
@@ -14,12 +14,19 @@ for (const [route, [title, message]] of Object.entries(serverPages)) {
   const feature = previewPages[route];
   writeFileSync(
     `src/pages/${route}.astro`,
-    feature ? `---
+    route === "launch" ? `---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ContentLaunch from "@/components/Firstblock/ContentLaunch.astro";
+---
+<BaseLayout title="Launch" description="Prepare an SPL token launch on Solana.">
+  <ContentLaunch staticPreview />
+</BaseLayout>
+` : feature ? `---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PagesFeaturePreview from "@/components/Firstblock/PagesFeaturePreview.astro";
 ---
 <BaseLayout title="${title}">
-  <PagesFeaturePreview feature="${feature}" />
+  <PagesFeaturePreview />
 </BaseLayout>
 ` : `---
 import BaseLayout from "@/layouts/BaseLayout.astro";

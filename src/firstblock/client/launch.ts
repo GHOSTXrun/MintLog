@@ -6,7 +6,32 @@ import { walletError, walletSession } from "./wallet";
 import type { Keypair } from "@solana/web3.js";
 
 const root = document.querySelector<HTMLElement>("[data-launch]");
-if (root) mount(root);
+if (root?.dataset.staticPreview === "true") mountDraft(root);
+else if (root) mount(root);
+
+function mountDraft(panel: HTMLElement) {
+  const form = panel.querySelector<HTMLFormElement>("[data-launch-form]");
+  const button = panel.querySelector<HTMLButtonElement>("[data-preview-button]");
+  const status = panel.querySelector<HTMLElement>("[data-launch-status]");
+  if (!form || !button || !status) return;
+
+  button.disabled = false;
+  form.addEventListener("input", () => {
+    status.hidden = true;
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const draft = new FormData(form);
+    const image = draft.get("image");
+    const amount = String(draft.get("initialBuy"));
+    if (!(image instanceof File) || !["image/png", "image/jpeg", "image/webp"].includes(image.type) || image.size > 2_500_000 || image.size === 0) {
+      status.textContent = "Choose a PNG, JPEG, or WebP image up to 2.5 MB.";
+    } else {
+      status.textContent = `Draft ready: ${draft.get("name")} (${draft.get("symbol")}), image ${image.name}, initial buy ${amount} SOL. Your draft has not been uploaded or signed.`;
+    }
+    status.hidden = false;
+  });
+}
 
 function mount(panel: HTMLElement) {
   const get = <T extends HTMLElement>(selector: string) =>
