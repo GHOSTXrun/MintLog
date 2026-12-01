@@ -34,3 +34,5 @@ output/playwright/
 # Local launch records and Vercel build output
 .firstblock/
 .vercel/
+
+/public/generated/mintlog-token.json

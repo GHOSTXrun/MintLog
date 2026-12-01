@@ -1,0 +1,102 @@
+---
+interface Props { mode: "address" | "transaction"; }
+const { mode } = Astro.props;
+const address = mode === "address";
+---
+<form class="firstblock-page_panel elysium-lookup" data-elysium-lookup={mode}>
+  <label>{address ? "Contract address" : "Deployment transaction hash"}
+    <input name="query" required spellcheck="false" autocomplete="off" maxlength={address ? 42 : 66} />
+  </label>
+  <button type="submit">Look up</button>
+  <p role="status"></p>
+  <dl data-result></dl>
+  <a data-explorer-link target="_blank" rel="noopener noreferrer" hidden>Open in Elysium Explorer</a>
+</form>
+<script>
+  import { addressPattern, chain, rpc, transactionPattern } from "@/elysium/chain";
+  type Receipt = {
+    status: string;
+    contractAddress: string | null;
+    blockNumber: string;
+    from: string;
+    gasUsed: string;
+    effectiveGasPrice?: string;
+  };
+  const form = document.querySelector<HTMLFormElement>("[data-elysium-lookup]");
+  const status = form?.querySelector<HTMLElement>("[role=status]");
+  const results = form?.querySelector("[data-result]");
+  const link = form?.querySelector<HTMLAnchorElement>("[data-explorer-link]");
+  const input = form?.querySelector<HTMLInputElement>("input");
+  let request = 0;
+
+  async function lookup(query: string) {
+    if (!form || !status || !results || !link) return;
+    const current = ++request;
+    const address = form.dataset.elysiumLookup === "address";
+    results.replaceChildren();
+    link.hidden = true;
+    status.textContent = "";
+    if (!(address ? addressPattern : transactionPattern).test(query)) {
+      status.textContent = address ? "Enter a valid EVM contract address." : "Enter a valid EVM transaction hash.";
+      return;
+    }
+    link.href = chain.blockExplorerUrls[0] + (address ? "/address/" : "/tx/") + query;
+    link.hidden = false;
+    status.textContent = "Checking Elysium Mainnet…";
+    const entries: [string, string][] = [];
+    try {
+      if (address) {
+        const code = await rpc<string>("eth_getCode", [query, "latest"]);
+        if (code === "0x") throw new Error("No contract code was found at this Elysium address.");
+        entries.push(["Contract", query], ["Runtime code", String((code.length - 2) / 2) + " bytes"]);
+        try {
+          const call = (data: string) => rpc<string>("eth_call", [{ to: query, data }, "latest"]);
+          const [supply, decimals] = await Promise.all([call("0x18160ddd"), call("0x313ce567")]);
+          entries.push(["Total supply in base units", BigInt(supply).toString()], ["Decimals", BigInt(decimals).toString()]);
+        } catch {
+          entries.push(["Token metadata", "Supply and decimals unavailable"]);
+        }
+      } else {
+        const receipt = await rpc<Receipt | null>("eth_getTransactionReceipt", [query]);
+        if (!receipt) throw new Error("No receipt yet. The transaction may still be pending.");
+        if (receipt.status !== "0x1") throw new Error("The transaction reverted.");
+        if (!receipt.contractAddress) throw new Error("This transaction does not directly deploy a contract.");
+        entries.push(["Transaction", query], ["Contract", receipt.contractAddress], ["Deployer", receipt.from],
+          ["Creation block", BigInt(receipt.blockNumber).toString()], ["Gas used", BigInt(receipt.gasUsed).toString()]);
+      }
+      if (current !== request) return;
+      for (const [label, value] of entries) {
+        const term = document.createElement("dt");
+        const detail = document.createElement("dd");
+        term.textContent = label;
+        detail.textContent = value;
+        results.append(term, detail);
+      }
+      status.textContent = "Result from Elysium Mainnet.";
+    } catch (error) {
+      if (current === request) status.textContent = error instanceof Error ? error.message : "Lookup unavailable.";
+    }
+  }
+
+  form?.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!input) return;
+    const query = input.value.trim();
+    const url = new URL(location.href);
+    url.searchParams.set(form.dataset.elysiumLookup === "address" ? "address" : "tx", query);
+    history.replaceState(null, "", url);
+    void lookup(query);
+  });
+  const initial = new URLSearchParams(location.search).get(form?.dataset.elysiumLookup === "address" ? "address" : "tx");
+  if (initial && input) {
+    input.value = initial;
+    void lookup(initial);
+  }
+</script>
+<style>
+  .elysium-lookup { display: grid; gap: 1rem; max-width: 48rem; }
+  .elysium-lookup label { display: grid; gap: .4rem; }
+  .elysium-lookup input { width: 100%; padding: .6rem; border: 1px solid var(--border); background: var(--background); color: inherit; }
+  .elysium-lookup button { justify-self: start; padding: .6rem 1rem; border: 1px solid var(--brand-500); border-radius: .4rem; }
+  .elysium-lookup dd { margin-bottom: .8rem; overflow-wrap: anywhere; }
+</style>

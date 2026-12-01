@@ -1,6 +1,6 @@
 {
-  "title": "Define your launch commitments.",
-  "description": "Set the initial buy cap, review the estimated fees, and sign your Launch Manifest.",
-  "command": "developerCommitment",
+  "title": "Review token parameters.",
+  "description": "Enter the name, symbol, and fixed supply, then estimate the gas.",
+  "command": "eth_estimateGas",
   "order": 2
 }

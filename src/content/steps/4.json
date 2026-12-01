@@ -1,6 +1,6 @@
 {
   "title": "Explore your genesis records.",
-  "description": "Use the real mint address to see the creation transaction and available slot activity.",
+  "description": "Use the deployment transaction hash to inspect the creation block.",
   "command": "/block-zero",
   "order": 4
 }

@@ -1,15 +1,104 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import ContentLaunch from "@/components/Firstblock/ContentLaunch.astro";
-import { missingLaunchSettings } from "@/firstblock/server/env";
-
-export const prerender = false;
-const missing = missingLaunchSettings();
-const description =
-  "Create a token on Solana Mainnet and publish a wallet-signed Launch Manifest.";
-Astro.response.headers.set("Cache-Control", "no-store");
+import ContentPage from "@/components/Firstblock/ContentFirstblockPage.astro";
+const title = "Launch";
+const description = "Deploy a fixed-supply ERC-20 directly on Elysium Mainnet.";
 ---
-
-<BaseLayout title="Launch" description={description}>
-  <ContentLaunch missing={missing} />
+<BaseLayout title={title} description={description}>
+  <ContentPage title={title} description={description}>
+    <form class="firstblock-page_panel elysium-form" data-token-launch>
+      <label>Token name <input name="tokenName" required maxlength="64" autocomplete="off" /></label>
+      <label>Token symbol <input name="tokenSymbol" required maxlength="12" pattern="[A-Za-z0-9]{1,12}" autocomplete="off" /></label>
+      <label>Initial supply <input name="supply" required maxlength="59" pattern="[1-9][0-9]*" inputmode="numeric" autocomplete="off" /></label>
+      <p>The deploying wallet receives the full supply. Network fees are paid in ELY.</p>
+      <button type="submit">Review deployment</button>
+      <button type="button" data-deploy hidden>Deploy ERC-20</button>
+      <p data-launch-status role="status"></p>
+      <a data-launch-proof hidden>View deployment proof</a>
+    </form>
+  </ContentPage>
 </BaseLayout>
+<script>
+  import { basePath, chain, connect, provider, tokenDeploymentData, transactionPattern } from "@/elysium/chain";
+
+  const form = document.querySelector<HTMLFormElement>("[data-token-launch]");
+  const deploy = form?.querySelector<HTMLButtonElement>("[data-deploy]");
+  const status = form?.querySelector<HTMLElement>("[data-launch-status]");
+  const proof = form?.querySelector<HTMLAnchorElement>("[data-launch-proof]");
+  let reviewed: { account: string; data: string } | undefined;
+  let busy = false;
+
+  form?.addEventListener("input", () => {
+    reviewed = undefined;
+    if (deploy) deploy.hidden = true;
+  });
+
+  form?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (busy || !form || !deploy || !status) return;
+    busy = true;
+    reviewed = undefined;
+    deploy.hidden = true;
+    const fields = new FormData(form);
+    try {
+      status.textContent = "Connect your wallet and switch to Elysium Mainnet.";
+      const wallet = provider();
+      const account = await connect(wallet);
+      const response = await fetch(basePath("/generated/mintlog-token.json"));
+      if (!response.ok) throw new Error("Token deployment artifact is unavailable.");
+      const { bytecode } = await response.json();
+      const name = String(fields.get("tokenName") ?? "").trim();
+      const symbol = String(fields.get("tokenSymbol") ?? "").trim();
+      const supply = BigInt(String(fields.get("supply"))) * 10n ** 18n;
+      if (!name || !/^[a-z0-9]{1,12}$/i.test(symbol)) throw new Error("Enter a valid token name and symbol.");
+      const data = tokenDeploymentData(bytecode, name, symbol, supply);
+      if (await wallet.request({ method: "eth_chainId" }) !== chain.chainId) throw new Error("Switch to Elysium Mainnet.");
+      const gas = await wallet.request({ method: "eth_estimateGas", params: [{ from: account, data }] });
+      for (const field of ["tokenName", "tokenSymbol", "supply"]) {
+        if (new FormData(form).get(field) !== fields.get(field)) throw new Error("Token details changed. Review again.");
+      }
+      reviewed = { account, data };
+      status.textContent = "Estimated gas units " + BigInt(String(gas)).toString() + ". Your wallet displays the final ELY fee.";
+      deploy.hidden = false;
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : "Could not review deployment.";
+    } finally {
+      busy = false;
+    }
+  });
+
+  deploy?.addEventListener("click", async () => {
+    if (busy || !reviewed || !deploy || !status || !proof) return;
+    const transaction = reviewed;
+    busy = true;
+    deploy.disabled = true;
+    try {
+      status.textContent = "Review this contract deployment in your wallet.";
+      const wallet = provider();
+      const account = await connect(wallet);
+      if (reviewed !== transaction || account.toLowerCase() !== transaction.account.toLowerCase()) {
+        throw new Error("Wallet or token details changed. Review the deployment again.");
+      }
+      const hash = await wallet.request({ method: "eth_sendTransaction", params: [
+        { from: account, data: transaction.data, value: "0x0" },
+      ] });
+      if (typeof hash !== "string" || !transactionPattern.test(hash)) throw new Error("The wallet returned an invalid transaction hash.");
+      proof.href = basePath("/proof/?tx=" + encodeURIComponent(hash));
+      proof.hidden = false;
+      status.textContent = "Transaction submitted. Open the deployment proof to check confirmation.";
+      reviewed = undefined;
+      deploy.hidden = true;
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : "Deployment was not submitted.";
+    } finally {
+      deploy.disabled = false;
+      busy = false;
+    }
+  });
+</script>
+<style>
+  .elysium-form { display: grid; gap: 1rem; max-width: 42rem; }
+  .elysium-form label { display: grid; gap: .4rem; }
+  .elysium-form input { width: 100%; padding: .6rem; border: 1px solid var(--border); background: var(--background); color: inherit; }
+  .elysium-form button:not([hidden]) { justify-self: start; padding: .6rem 1rem; border: 1px solid var(--brand-500); border-radius: .4rem; }
+</style>

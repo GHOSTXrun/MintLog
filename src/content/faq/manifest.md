@@ -1,6 +1,6 @@
 ---
-question: What is a Launch Manifest?
+question: What does my wallet sign?
 order: 2
 ---
 
-A Launch Manifest is a public declaration associated with a pre-generated mint address. The creator’s wallet signs its canonical JSON before the launch transaction. MintLog stores and verifies that signature off-chain.
+Your wallet signs a contract-creation transaction containing the compiled code, token name, symbol, and initial supply.

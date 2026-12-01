@@ -1,6 +1,6 @@
 ---
-question: What does Genesis Proof verify?
+question: What does the deployment proof verify?
 order: 5
 ---
 
-It verifies the wallet signature and manifest hash, associates the declared identity with the finalized creation transaction, and compares the declared creator holdings with the observed end-of-transaction holdings. Each result applies only to the recorded evidence.
+It reads the transaction receipt on Elysium Mainnet to check the deployment status and identify the contract and deployer.

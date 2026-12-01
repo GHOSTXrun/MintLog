@@ -14,23 +14,17 @@
     "astro": "astro",
     "format": "prettier --write .",
     "og:generate": "node scripts/generate-og.mjs",
-    "seo:check": "node scripts/check-seo.mjs"
+    "seo:check": "node scripts/check-seo.mjs",
+    "token:compile": "node scripts/compile-token.mjs",
+    "predev": "npm run token:compile",
+    "prebuild": "npm run token:compile"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
     "@astrojs/node": "11.1.14",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/vercel": "11.0.22",
-    "@libsql/client": "0.18.0",
-    "@pump-fun/pump-sdk": "4.3.1",
-    "@solana/spl-token": "0.4.14",
-    "@solana/web3.js": "1.99.0",
-    "@types/bn.js": "5.2.0",
-    "@wallet-standard/app": "1.1.1",
     "astro": "^7.2.9",
-    "bn.js": "5.2.2",
-    "bs58": "6.0.0",
-    "buffer": "6.0.3",
     "typescript": "^6.0.3",
     "yaml": "^2.9.1"
   },
@@ -40,11 +34,6 @@
     "sharp": "^0.35.4",
     "vite": "^8.3.0",
     "wrangler": "^4.123.0"
-  },
-  "overrides": {
-    "@solana/web3.js": {
-      "rpc-websockets": "9.3.8"
-    }
   },
   "lumos": {
     "version": "0.0.3",

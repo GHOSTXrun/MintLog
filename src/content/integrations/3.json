@@ -1,9 +1,9 @@
 {
-  "title": "Initial Distribution",
+  "title": "Creation Record",
   "language": "json",
   "icon": "distribution",
-  "code": "{\n  \"completeness\": \"Unavailable\",\n  \"decimals\": null,\n  \"observedSupplyRaw\": null,\n  \"distribution\": [],\n  \"buys\": []\n}",
-  "description": "Wallet balances are reconstructed from transaction metadata. Missing balance data stays unavailable.",
+  "code": "{\n  \"contractAddress\": \"<EVM contract address>\",\n  \"from\": \"<deployer address>\",\n  \"blockNumber\": \"<creation block>\"\n}",
+  "description": "The receipt identifies the contract address and creation block.",
   "href": "/protocol#analysis",
   "order": 3
 }

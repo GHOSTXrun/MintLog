@@ -1,6 +1,6 @@
 {
   "title": "Connect your wallet.",
-  "description": "Choose Phantom, Solflare, or another compatible Solana wallet.",
+  "description": "Connect an EVM wallet and switch to Elysium Mainnet.",
   "command": "/launch",
   "order": 1
 }

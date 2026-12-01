@@ -1,9 +1,9 @@
 {
-  "title": "Launch Manifest",
+  "title": "Deployment Parameters",
   "language": "json",
   "icon": "manifest",
-  "code": "{\n  \"manifestVersion\": 1,\n  \"network\": \"solana:mainnet\",\n  \"mintAddress\": \"<mint address>\",\n  \"developerWallet\": \"<wallet public key>\",\n  \"declaredInitialBuyLamports\": \"0\",\n  \"declaredInitialHoldingsRaw\": \"0\",\n  \"developerCommitment\": \"Publish any changes to the launch plan.\",\n  \"purpose\": \"FIRSTBLOCK Launch Manifest\",\n  \"tokenName\": \"<token name>\",\n  \"tokenSymbol\": \"<token symbol>\",\n  \"metadataUri\": \"<pinned IPFS URI>\",\n  \"timestamp\": \"<UTC ISO-8601 timestamp>\"\n}",
-  "description": "The signed declaration records the selected buy cap and exact expected creator balance at the end of the creation transaction.",
+  "code": "{\n  \"chainId\": 1339,\n  \"standard\": \"ERC-20\",\n  \"decimals\": 18,\n  \"name\": \"<token name>\",\n  \"symbol\": \"<token symbol>\",\n  \"initialSupply\": \"<whole tokens>\"\n}",
+  "description": "The deploying wallet receives all tokens at creation.",
   "href": "/protocol#manifest",
   "order": 1
 }

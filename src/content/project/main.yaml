@@ -5,8 +5,8 @@ eyebrow: FAIR LAUNCH INFRASTRUCTURE
 headline: Fairness Starts
 headlineAccent: at Block Zero.
 intro: Transparent rules. Verifiable commitments. A fairer beginning for every token.
-command: "solana:mainnet / pump:create_v2"
-repository: https://github.com/lauroguedes/landpack
+command: "eip155:1339 / erc20:deploy"
+repository: https://github.com/GHOSTXrun/MintLog
 docs: /protocol
 demo: /block-zero
 license: MIT
@@ -14,7 +14,7 @@ author: Lauro Guedes
 authorUrl: https://github.com/lauroguedes/landpack
 stats:
   - label: Network
-    value: Solana
+    value: Elysium
   - label: Launch Rules
     value: Public
   - label: Commitments
@@ -24,19 +24,19 @@ stats:
 featuresHeading: |-
   The rules at launch.
   The record that follows.
-featuresIntro: Four mechanisms connect a developer’s public commitments to the first on-chain evidence.
+featuresIntro: Follow the deployment parameters and compare them with public on-chain evidence.
 setupHeading: How It Works
 setupIntro: From your first wallet signature to a shareable record of what happened at launch.
-setupNote: The manifest is a public, signed declaration. The genesis transaction and slot provide the on-chain evidence.
+setupNote: The deployment transaction and its receipt are public on-chain records.
 integrationsHeading: Read the launch record.
-integrationsIntro: Follow the data from the developer’s manifest to the genesis transaction, initial distribution, and proof.
+integrationsIntro: Follow the deployment parameters through the creation transaction to the public receipt.
 ctaHeading: Every token deserves a fairer beginning.
 ctaIntro: Don’t fix the market. Fix the launch.
 preview:
   address: /launch
   title: Launch a Token
-  subtitle: Create an SPL token on Solana and publish a signed Launch Manifest.
-  caption: The MintLog launch interface on Solana Mainnet.
+  subtitle: Deploy a fixed-supply ERC-20 on Elysium and share its receipt.
+  caption: The MintLog launch interface on Elysium Mainnet.
   frame: arc
 highlights:
   - eyebrow: START AT THE BEGINNING
@@ -49,7 +49,7 @@ highlights:
     title: |-
       See what actually
       happened at launch.
-    description: A token can have many holders and still begin with an uneven distribution. Follow recorded balances and transactions back to the creation slot, with data coverage shown alongside the results.
+    description: A token can have many holders and still begin with an uneven distribution. Use the public receipt to find the deploying account, token contract, and creation block.
     graphic: records
 background: glow
 faqHeading: A few things worth knowing.

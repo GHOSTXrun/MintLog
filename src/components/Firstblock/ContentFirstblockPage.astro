@@ -20,7 +20,7 @@ const { title, description, context, hideHeader = false } = Astro.props;
 >
   <ContentWrapper render={!hideHeader} class="firstblock-page_header">
     <div class="firstblock-page_context">
-      <GraphicMark />{context ?? "Solana Mainnet"}
+      <GraphicMark />{context ?? "Elysium Mainnet"}
     </div>
     <Heading tag="h1" variant="h1">{title}</Heading>
     <Paragraph class="firstblock-page_intro" maxWidth={65}

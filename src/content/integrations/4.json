@@ -1,9 +1,9 @@
 {
-  "title": "Genesis Proof",
+  "title": "Deployment Proof",
   "language": "json",
   "icon": "proof",
-  "code": "{\n  \"manifestHash\": \"<sha256 hex>\",\n  \"signatureVerification\": \"Unverified\",\n  \"declaredInitialHoldingsRaw\": null,\n  \"observedInitialHoldingsRaw\": null,\n  \"commitmentStatus\": \"Unverified\"\n}",
-  "description": "Each fact has its own verification result. A shareable proof links the signed manifest to the observed transaction.",
+  "code": "{\n  \"method\": \"eth_getTransactionReceipt\",\n  \"status\": \"0x1\",\n  \"gasUsed\": \"<gas units>\"\n}",
+  "description": "Fetch the public receipt to confirm the transaction outcome.",
   "href": "/protocol#proof",
   "order": 4
 }

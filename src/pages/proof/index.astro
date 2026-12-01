@@ -1,0 +1,12 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ContentPage from "@/components/Firstblock/ContentFirstblockPage.astro";
+import ElysiumLookup from "@/components/Firstblock/ElysiumLookup.astro";
+const title = "Deployment Proof";
+const description = "Look up the public transaction receipt for an Elysium contract deployment.";
+---
+<BaseLayout title={title} description={description}>
+  <ContentPage title={title} description={description}>
+    <ElysiumLookup mode="transaction" />
+  </ContentPage>
+</BaseLayout>

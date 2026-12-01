@@ -13,7 +13,7 @@ const { render = true } = Astro.props;
         class="genesis-flow_artboard"
         role="button"
         tabindex="0"
-        aria-label="Play the launch flow from developer to Launch Manifest, Genesis Launch, Block Zero, and Genesis Proof."
+        aria-label="Play the launch flow from developer to Deployment Parameters, ERC-20 Deployment, Block Zero, and Deployment Proof."
       >
         <div class="genesis-flow_provider">
           MintLog <span>Launch architecture</span>
@@ -37,7 +37,7 @@ const { render = true } = Astro.props;
         <div class="genesis-flow_node manifest">
           <>
             <small>01</small>
-            <strong>Launch Manifest</strong>
+            <strong>Deployment Parameters</strong>
             <span class="genesis-flow_field" />
             <span class="genesis-flow_field short" />
           </>
@@ -45,7 +45,7 @@ const { render = true } = Astro.props;
         <div class="genesis-flow_node launch">
           <>
             <small>02</small>
-            <strong>Genesis Launch</strong>
+            <strong>ERC-20 Deployment</strong>
             <span class="genesis-flow_allow">Create on-chain</span>
           </>
         </div>
@@ -53,11 +53,11 @@ const { render = true } = Astro.props;
           <>
             <small>03</small>
             <strong>Block Zero</strong>
-            <span class="genesis-flow_app-status">Slot observed</span>
+            <span class="genesis-flow_app-status">Block observed</span>
           </>
         </div>
         <span class="genesis-flow_signal" aria-hidden="true" />
-        <span class="genesis-flow_access">✓ Genesis Proof</span>
+        <span class="genesis-flow_access">✓ Deployment Proof</span>
       </div>
       <div class="genesis-flow_caption">
         <span class="genesis-flow_status" aria-live="polite">
@@ -75,10 +75,10 @@ const { render = true } = Astro.props;
     const artboard = flow.querySelector<HTMLElement>(".genesis-flow_artboard");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const messages = [
-      "01 / Sign the Launch Manifest",
-      "02 / Create the token on Solana",
-      "03 / Inspect the creation slot",
-      "04 / Compare the manifest with the chain",
+      "01 / Review the deployment parameters",
+      "02 / Create the token on Elysium",
+      "03 / Inspect the creation block",
+      "04 / Verify the deployment receipt",
     ];
     const steps = ["manifest", "launch", "block", "proof"];
     let running = false;

@@ -3,4 +3,4 @@ question: What is MintLog?
 order: 1
 ---
 
-MintLog is fair launch infrastructure for Solana. It brings token creation, public developer commitments, and inspection of genesis records into one workflow.
+MintLog deploys fixed-supply ERC-20 tokens on Elysium Mainnet and provides tools to inspect the public deployment record.

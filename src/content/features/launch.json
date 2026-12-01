@@ -1,6 +1,6 @@
 {
-  "title": "Genesis Launch",
-  "description": "Create your token directly from a single interface. Review fees and sign your own Solana Mainnet transaction.",
+  "title": "ERC-20 Deployment",
+  "description": "Deploy a fixed-supply ERC-20 on Elysium Mainnet directly from your wallet.",
   "icon": "apps",
   "order": 2
 }

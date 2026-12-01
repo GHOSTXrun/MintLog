@@ -38,7 +38,7 @@ const { render = true, highlights } = Astro.props;
             aria-label={
               item.image || item.graphic === "flow"
                 ? undefined
-                : "Genesis proof evidence: a signed manifest, a finalized creation, and a holdings comparison."
+                : "Deployment evidence: parameters, creation block, and the public transaction receipt."
             }
           >
             {item.image ? (
@@ -57,7 +57,7 @@ const { render = true, highlights } = Astro.props;
             ) : (
               <div class="project-highlights_records">
                 <div class="project-highlights_recordhead">
-                  <span>Genesis Proof</span>
+                  <span>Deployment Proof</span>
                   <span>Evidence fields</span>
                 </div>
                 <div>
@@ -65,12 +65,12 @@ const { render = true, highlights } = Astro.props;
                   <span>RECORD</span>
                 </div>
                 <div>
-                  <span>Launch Manifest</span>
-                  <b>Wallet signature</b>
+                  <span>Deployment Parameters</span>
+                  <b>Wallet approval</b>
                 </div>
                 <div>
                   <span>Creation transaction</span>
-                  <b>Genesis slot</b>
+                  <b>Creation block</b>
                 </div>
                 <div>
                   <span>Creator holdings</span>

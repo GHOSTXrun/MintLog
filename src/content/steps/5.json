@@ -1,6 +1,6 @@
 {
-  "title": "Generate your Genesis Proof.",
-  "description": "Share the manifest signature, creation record, and the result of the holdings check.",
-  "command": "/proof/<mint>",
+  "title": "Share the deployment proof.",
+  "description": "Link to the public receipt and the deployed contract address.",
+  "command": "/proof/",
   "order": 5
 }
