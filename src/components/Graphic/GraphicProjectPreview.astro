@@ -1,6 +1,5 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import Button from "@/components/Button.astro";
 import BrowserFrame from "@/components/Media/BrowserFrame.astro";
 import ThemeImage from "@/components/Media/ThemeImage.astro";
 import GraphicMark from "./GraphicMark.astro";
@@ -156,16 +155,6 @@ const { preview } = project;
           <span class="project-preview_indicator" />
           {preview.caption}
         </span>
-        {!preview.image && (
-          <Button
-            variant="link"
-            class="project-preview_toggle"
-            data-demo-toggle
-            hidden
-          >
-            <span data-demo-toggle-label>Pause demo</span>
-          </Button>
-        )}
       </figcaption>
     </figure>
   )
@@ -196,11 +185,7 @@ const { preview } = project;
       return;
     const cursor = artboard.querySelector<HTMLElement>("[data-demo-cursor]");
     const ripple = artboard.querySelector<HTMLElement>("[data-demo-ripple]");
-    const toggle = artboard
-      .closest("figure")
-      ?.querySelector<HTMLButtonElement>("[data-demo-toggle]");
-    const label = toggle?.querySelector("[data-demo-toggle-label]");
-    if (!cursor || !ripple || !toggle || !label) return;
+    if (!cursor || !ripple) return;
 
     const steps = demoSteps.flatMap((step) => {
       const target = artboard.querySelector<HTMLElement>(
@@ -232,7 +217,6 @@ const { preview } = project;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let path = getPath();
     let visible = false;
-    let manuallyPaused = false;
     let activeIndex = -1;
     let elapsed = 0;
     let frame: number | null = null;
@@ -288,9 +272,7 @@ const { preview } = project;
 
     const syncPlayback = () => {
       const reduce = reducedMotion.matches;
-      toggle.hidden = reduce;
-      label.textContent = manuallyPaused ? "Play demo" : "Pause demo";
-      if (visible && !document.hidden && !manuallyPaused && !reduce) {
+      if (visible && !document.hidden && !reduce) {
         cursor.hidden = false;
         if (frame === null) frame = requestAnimationFrame(tick);
         return;
@@ -321,10 +303,6 @@ const { preview } = project;
     resize.observe(artboard);
     for (const { target } of steps) resize.observe(target);
 
-    toggle.addEventListener("click", () => {
-      manuallyPaused = !manuallyPaused;
-      syncPlayback();
-    });
     reducedMotion.addEventListener("change", syncPlayback);
     document.addEventListener("visibilitychange", syncPlayback);
     syncPlayback();
@@ -494,11 +472,6 @@ const { preview } = project;
         align-items: center;
         gap: 0.5rem;
       }
-      & .project-preview_toggle {
-        min-block-size: 1.5rem;
-        padding-inline: 0.25rem;
-        font: inherit;
-      }
       & .project-preview_cursor {
         position: absolute;
         inset: 0 auto auto 0;
@@ -533,7 +506,7 @@ const { preview } = project;
       & [data-demo-filled] {
         color: var(--text);
       }
-      & :is(.project-preview_cursor, .project-preview_toggle)[hidden] {
+      & .project-preview_cursor[hidden] {
         display: none;
       }
       & .project-preview_indicator {
