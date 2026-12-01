@@ -1,4 +1,4 @@
-const rawAddress = import.meta.env.PUBLIC_FIRSTBLOCK_CA?.trim();
+const rawAddress = "0x3099fa220fa764f0b5f967a0654da7a132032e2c";
 const rawX =
   import.meta.env.PUBLIC_FIRSTBLOCK_X_URL?.trim() || "https://x.com/MintLogfun";
 
